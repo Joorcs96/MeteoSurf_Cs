@@ -1962,3 +1962,8 @@ tiempo_utc,tiempo_recuperado_utc,tipo_sensor,estacion_id,estacion_nombre,lat,lon
 2026-12-17T07:00:00Z,2026-12-17T07:08:41Z,BOYA,2630,Boya de Valencia,39.51,0.2,54.9,Puertos del Estado · red de boyas REDEXT,https://portus.puertos.es/portussvr/api,0.59,0.81,4.49,3.44,142,149,5.0,,,,,,,,OK,
 2026-12-17T07:00:00Z,2026-12-17T07:08:41Z,BOYA,2720,Boya de Tarragona,40.69,1.47,145.2,Puertos del Estado · red de boyas REDEXT,https://portus.puertos.es/portussvr/api,0.7,,5.08,3.59,186,200,17.26,,,,,,,,OK,
 2026-12-17T07:07:00Z,2026-12-17T07:08:41Z,MAREOGRAFO,3655,Mareografo de Sagunto,39.63392,-0.20624,43.9,Puertos del Estado · mareógrafo,https://portus.puertos.es/portussvr/api,,,,,,,,0.036,,,,,,,OK,
+2026-12-17T13:00:00Z,2026-12-17T14:14:24Z,BOYA,1712,Boya de Tarragona,41.07,1.19,155.5,Puertos del Estado · red de boyas REDEXT,https://portus.puertos.es/portussvr/api,0.7,1.26,4.9,3.5,158,,16.4,,,,,,,,OK,
+2026-12-17T14:00:00Z,2026-12-17T14:14:24Z,BOYA,2630,Boya de Valencia,39.51,0.2,54.9,Puertos del Estado · red de boyas REDEXT,https://portus.puertos.es/portussvr/api,0.47,0.72,2.93,2.97,228,259,5.0,,,,,,,,OK,
+2026-12-17T14:00:00Z,2026-12-17T14:14:24Z,BOYA,2720,Boya de Tarragona,40.69,1.47,145.2,Puertos del Estado · red de boyas REDEXT,https://portus.puertos.es/portussvr/api,1.29,,5.47,3.91,190,194,17.29,,,,,,,,OK,
+2026-12-17T14:00:00Z,2026-12-17T14:14:24Z,VIENTO,4660,Estación Meteorológica de Castellón Mistral,39.97736,0.02505,1.0,Puertos del Estado · estaciones meteorológicas REMPOR,https://portus.puertos.es/portussvr/api,,,,,,,,,0.3,1.1,1.4,5.0,252,14.1,OK,
+2026-12-17T14:13:00Z,2026-12-17T14:14:24Z,MAREOGRAFO,3655,Mareografo de Sagunto,39.63392,-0.20624,43.9,Puertos del Estado · mareógrafo,https://portus.puertos.es/portussvr/api,,,,,,,,0.164,,,,,,,OK,

@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-23T11:03:54.139132Z",
+  "updatedAt": "2026-12-23T18:00:56.687399Z",
   "timezone": "Europe/Madrid",
   "streams": {
     "surfers_castellon_hls": {
       "alias": "609a27d8a9c83",
-      "hls": "https://s169.ipcamlive.com/streams/a9xrhtaczglbdisyw/stream.m3u8",
-      "snapshot": "https://s169.ipcamlive.com/streams/a9xrhtaczglbdisyw/snapshot.jpg",
+      "hls": "https://s169.ipcamlive.com/streams/a95bvx7flgdsekifl/stream.m3u8",
+      "snapshot": "https://s169.ipcamlive.com/streams/a95bvx7flgdsekifl/snapshot.jpg",
       "ok": true,
       "motivo": "",
-      "resolvedAt": "2026-12-23T11:03:54.139132Z",
+      "resolvedAt": "2026-12-23T18:00:56.687399Z",
       "ttlMin": 45
     }
   }

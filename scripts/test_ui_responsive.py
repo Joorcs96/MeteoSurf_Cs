@@ -58,6 +58,16 @@ class TestUIResponsive(unittest.TestCase):
             pass
 
     def _render_page_dom(self, url, width, height):
+        # `--dump-dom` cuenta tiempo virtual: con el equipo cargado vuelca la página
+        # antes de que lleguen los módulos y sólo se ve el esqueleto inicial. En ese
+        # caso se repite; si la web no arranca de verdad, fallan los tres intentos.
+        for _ in range(3):
+            html = self._volcar_dom(url, width, height)
+            if not re.search(r'<main id="view">\s*<div class="skeleton"', html):
+                break
+        return html
+
+    def _volcar_dom(self, url, width, height):
         if not self.navegador:
             self.skipTest("No hay Edge ni Chrome para las pruebas headless de renderizado")
             

@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -1025,6 +1026,35 @@ class TestDeteccionHonestaDeArchivo(unittest.TestCase):
 class TestSesionesConfirmadas(unittest.TestCase):
     def test_apunta_al_fichero_versionado(self):
         self.assertEqual(rewind.SESIONES_PATH.name, "sesiones_confirmadas.json")
+
+
+class TestReintentosOpenMeteo(unittest.TestCase):
+    """El límite de Open-Meteo (429) se espera, pero sin agotar el tiempo del trabajo."""
+
+    def setUp(self):
+        parche = unittest.mock.patch.object(rewind, "_espera_acumulada", 0)
+        parche.start()
+        self.addCleanup(parche.stop)
+
+    @staticmethod
+    def _error(codigo):
+        return urllib.error.HTTPError("https://x/", codigo, "error", {}, None)
+
+    def test_reintenta_tras_un_429(self):
+        bien = unittest.mock.MagicMock()
+        bien.__enter__.return_value.read.return_value = b'{"ok": 1}'
+        with unittest.mock.patch.object(rewind.urllib.request, "urlopen", side_effect=[self._error(429), bien]), \
+                unittest.mock.patch.object(rewind.time, "sleep") as dormir:
+            self.assertEqual(rewind._json_remoto("https://x/"), {"ok": 1})
+        dormir.assert_called_once_with(rewind.ESPERAS_REINTENTO_S[0])
+
+    def test_la_espera_total_tiene_tope(self):
+        with unittest.mock.patch.object(rewind.urllib.request, "urlopen", side_effect=lambda *a, **k: (_ for _ in ()).throw(self._error(429))), \
+                unittest.mock.patch.object(rewind.time, "sleep") as dormir:
+            for _ in range(20):
+                with self.assertRaises(urllib.error.HTTPError):
+                    rewind._json_remoto("https://x/")
+        self.assertLessEqual(sum(c.args[0] for c in dormir.call_args_list), rewind.ESPERA_TOTAL_MAX_S)
 
 
 if __name__ == "__main__":

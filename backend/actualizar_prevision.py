@@ -17,6 +17,8 @@ import json
 import math
 import os
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -114,15 +116,30 @@ DEFAULT_CSV_PATH = os.path.join(
 )
 
 
+# Open-Meteo limita por IP y las de GitHub Actions son compartidas: un 429 suele
+# pasarse en menos de un minuto. Segundos de espera antes de cada reintento.
+ESPERAS_REINTENTO_S = (10, 30, 65)
+
+
 def _http_get_json(url: str, timeout: int = 15) -> Dict[str, Any]:
-    """Realiza una petición GET HTTP y parsea la respuesta JSON usando urllib estándar."""
+    """GET HTTP con respuesta JSON; reintenta los fallos pasajeros (429, 5xx y red)."""
     req = urllib.request.Request(
         url,
         headers={"User-Agent": "MeteoSurf_Cs/1.0 (Open-Source Surf Forecast)"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as response:
-        content = response.read().decode("utf-8")
-        return json.loads(content)
+    for espera in (*ESPERAS_REINTENTO_S, None):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                content = response.read().decode("utf-8")
+                return json.loads(content)
+        except (urllib.error.URLError, TimeoutError) as exc:
+            codigo = getattr(exc, "code", None)
+            pasajero = codigo is None or codigo == 429 or codigo >= 500
+            if espera is None or not pasajero:
+                raise
+            print(f"[aviso] Open-Meteo no responde ({exc}); se reintenta en {espera} s.")
+            time.sleep(espera)
+    raise AssertionError("inalcanzable")
 
 
 def obtener_datos_marinos(

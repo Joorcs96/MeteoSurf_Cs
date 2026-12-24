@@ -46,7 +46,7 @@ jobs:
           git add webcams.json data/streams.json
           if ! git diff --staged --quiet; then
             git commit -m "Auto: verificación periódica de webcams [skip ci]"
-            git push
+            bash scripts/publicar_datos.sh
           else
             echo "Sin cambios pendientes en webcams.json ni en data/streams.json."
           fi

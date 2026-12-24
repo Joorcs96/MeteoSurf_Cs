@@ -7,7 +7,10 @@ viento se pueda verificar sin depender de la API.
 
 import math
 import unittest
+import unittest.mock
+import urllib.error
 
+from backend import actualizar_prevision as prevision
 from backend.actualizar_prevision import (
     TRENES_MARINOS,
     calcular_prevision_spots,
@@ -195,6 +198,41 @@ class TestCalcularPrevisionSpots(unittest.TestCase):
         regs = calcular_prevision_spots(mar, meteo, spots=["Planetario"])
         self.assertEqual(len(regs), 2)
         self.assertEqual(regs[0]["viento_kmh"], "0.0")
+
+
+class TestReintentosHttp(unittest.TestCase):
+    """Un 429 pasajero de Open-Meteo no debe dejar el día sin previsión."""
+
+    def _pedir(self, respuestas):
+        with unittest.mock.patch.object(prevision.urllib.request, "urlopen", side_effect=respuestas) as abrir, \
+                unittest.mock.patch.object(prevision.time, "sleep") as dormir:
+            try:
+                return prevision._http_get_json("https://x/"), abrir, dormir
+            except urllib.error.HTTPError as exc:
+                return exc, abrir, dormir
+
+    @staticmethod
+    def _error(codigo):
+        return urllib.error.HTTPError("https://x/", codigo, "error", {}, None)
+
+    def test_reintenta_tras_un_429(self):
+        bien = unittest.mock.MagicMock()
+        bien.__enter__.return_value.read.return_value = b'{"ok": 1}'
+        datos, abrir, dormir = self._pedir([self._error(429), bien])
+        self.assertEqual(datos, {"ok": 1})
+        self.assertEqual(abrir.call_count, 2)
+        dormir.assert_called_once_with(prevision.ESPERAS_REINTENTO_S[0])
+
+    def test_un_400_no_se_reintenta(self):
+        datos, abrir, dormir = self._pedir([self._error(400)])
+        self.assertEqual(datos.code, 400)
+        dormir.assert_not_called()
+
+    def test_si_no_se_pasa_falla_a_la_vista(self):
+        total = len(prevision.ESPERAS_REINTENTO_S) + 1
+        datos, abrir, _ = self._pedir([self._error(429)] * total)
+        self.assertEqual(datos.code, 429)
+        self.assertEqual(abrir.call_count, total)
 
 
 if __name__ == "__main__":

@@ -71,7 +71,7 @@ jobs:
           git add -A rewinds
           if ! git diff --staged --quiet; then
             git commit -m "Auto: clips Rewinds de las cámaras [skip ci]"
-            git push
+            bash scripts/publicar_datos.sh
           else
             echo "Sin cambios pendientes en data/rewinds.json."
           fi

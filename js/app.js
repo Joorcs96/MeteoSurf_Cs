@@ -2519,7 +2519,7 @@ async function refresh(force = false) {
 
 function syncThemeMeta() {
   const dark = document.documentElement.dataset.theme === 'dark';
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#17191d' : '#ffffff'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#0b1220' : '#f3f6fa'));
 }
 
 async function init() {
@@ -2617,7 +2617,7 @@ async function init() {
     navigator.serviceWorker.register('sw.js').catch(() => { /* sin SW */ });
   }
 }
-const savedTheme = store.get('theme', 'light');
-document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+const savedTheme = store.get('theme', 'dark');
+document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
 syncThemeMeta();
 init();

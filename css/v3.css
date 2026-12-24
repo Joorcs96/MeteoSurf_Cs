@@ -1,0 +1,194 @@
+/* v3.css — Rediseño v3 (25/12/2026). Oscuro por defecto, claro opcional.
+   Lenguaje propio de MeteoSurf: azul marino profundo + acento aguamarina,
+   cifras grandes, tarjetas con foto, tiras de nota por horas.
+   Se carga DESPUÉS de app.css y sistema.css: solo redefine tokens y añade
+   los componentes nuevos (prefijo .v3-). No borrar clases antiguas: las usan
+   vistas que se conservan. */
+
+:root,
+:root[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #111a2b;
+  --surface-2: #172236;
+  --surface-3: #1f2c44;
+  --text: #f3f6fb;
+  --text-2: #b3bdcc;
+  --text-3: #8592a6;
+  --line: #233049;
+  --line-2: #2e3d5a;
+  --sel: #34e0c8;
+  --on-sel: #04141a;
+  --sel-soft: #12343a;
+  --accent-v3: #34e0c8;
+  --accent-v3-2: #7cf0de;
+  --accent-glow: 0 0 0 1px rgba(52, 224, 200, .35), 0 8px 28px rgba(52, 224, 200, .18);
+  --wind: #6fc3ff;
+  --wind-soft: #15263d;
+  --good: #3ddc84;
+  --warn: #ffb547;
+  --bad: #ff6b6b;
+  --brand: var(--text);
+  --accent: var(--text-2);
+  --border: var(--line);
+  --text-faint: var(--text-3);
+  /* Escala de nota 0-7 (Plato → Épico), pensada para fondo oscuro */
+  --r-flat: #56627a;
+  --r-vpoor: #ff5470;
+  --r-poor: #ff8a3d;
+  --r-poorfair: #ffc53d;
+  --r-fair: #c8e04a;
+  --r-fairgood: #5fd97a;
+  --r-good: #22c3a6;
+  --r-epic: #a07cff;
+  --hero-overlay: linear-gradient(180deg, rgba(11, 18, 32, .15) 0%, rgba(11, 18, 32, .55) 55%, #0b1220 100%);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 14px 36px rgba(0, 0, 0, .35);
+  --r-lg: 18px;
+  --r: 12px;
+  --display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f3f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --surface-3: #e3e9f1;
+  --text: #0c1424;
+  --text-2: #46536a;
+  --text-3: #617089;
+  --line: #dbe2ec;
+  --line-2: #c9d3e0;
+  --sel: #0a8f86;
+  --on-sel: #ffffff;
+  --sel-soft: #dcf4f1;
+  --accent-v3: #0a8f86;
+  --accent-v3-2: #087a72;
+  --accent-glow: 0 0 0 1px rgba(10, 143, 134, .3), 0 8px 24px rgba(10, 143, 134, .14);
+  --wind: #1f6fb2;
+  --wind-soft: #e3effa;
+  --good: #1f8a4c;
+  --warn: #a15c00;
+  --bad: #c0352b;
+  --r-flat: #b4bdca;
+  --r-vpoor: #e0334f;
+  --r-poor: #ec7a26;
+  --r-poorfair: #e9b21c;
+  --r-fair: #a6bf22;
+  --r-fairgood: #3fb35f;
+  --r-good: #119c84;
+  --r-epic: #7b5cf0;
+  --hero-overlay: linear-gradient(180deg, rgba(12, 20, 36, .05) 0%, rgba(12, 20, 36, .45) 60%, rgba(12, 20, 36, .85) 100%);
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 12px 30px rgba(16, 24, 40, .08);
+  color-scheme: light;
+}
+
+/* ---------- Base ---------- */
+body { background: var(--bg); }
+.rail, .topbar, .tabbar { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-color: var(--line); }
+.rail-nav a[aria-current="page"], .tabbar a[aria-current="page"], .rail-nav a.is-active, .tabbar a.is-active { color: var(--accent-v3); }
+.logo-mark { stroke: var(--accent-v3); }
+
+/* ---------- Tipografía de cifras ---------- */
+.v3-num { font-family: var(--display); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.v3-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.v3-title { font-family: var(--display); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; font-size: clamp(28px, 6vw, 56px); margin: 0; }
+.v3-sub { color: var(--text-2); font-size: 15px; margin: 6px 0 0; }
+.v3-accent { color: var(--accent-v3); }
+
+/* ---------- Superficies ---------- */
+.v3-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.v3-section { margin: 28px 0; }
+.v3-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.v3-section-head h2 { font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+.v3-link { color: var(--accent-v3); font-weight: 600; font-size: 14px; text-decoration: none; }
+.v3-link:hover { text-decoration: underline; }
+
+/* ---------- Insignia de nota (estrellas 0-7 con etiqueta) ---------- */
+.v3-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: rgba(8, 14, 26, .72); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; backdrop-filter: blur(6px); }
+.v3-badge b { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--rc, var(--r-flat)); color: #06101c; font-size: 12px; letter-spacing: 0; }
+:root[data-theme="light"] .v3-badge.on-surface { background: var(--surface-2); color: var(--text); }
+
+/* ---------- Tira de nota por horas (3 h) ---------- */
+.v3-strip { display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); gap: 3px; }
+.v3-strip span { font-size: 11px; color: var(--text-3); text-align: center; font-variant-numeric: tabular-nums; }
+.v3-strip i { display: block; height: 14px; border-radius: 3px; background: var(--rc, var(--r-flat)); }
+.v3-strip i.is-now { outline: 2px solid var(--text); outline-offset: 1px; }
+.v3-strip i.is-na { background: repeating-linear-gradient(45deg, var(--surface-3) 0 4px, transparent 4px 8px); }
+
+/* ---------- Carrusel de spots ---------- */
+.v3-carousel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(232px, 260px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; scrollbar-width: thin; }
+.v3-carousel > * { scroll-snap-align: start; }
+.v3-spotcard { position: relative; display: flex; flex-direction: column; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); border: 1px solid var(--line); color: inherit; text-decoration: none; transition: transform .18s ease, border-color .18s ease; }
+.v3-spotcard:hover, .v3-spotcard:focus-visible { transform: translateY(-2px); border-color: var(--accent-v3); }
+.v3-spotcard .ph { position: relative; height: 128px; background: var(--surface-3) center/cover no-repeat; }
+.v3-spotcard .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.65)); }
+.v3-spotcard .dist { position: absolute; z-index: 1; top: 8px; left: 8px; padding: 2px 7px; border-radius: 6px; background: rgba(8, 14, 26, .7); color: #fff; font-size: 12px; font-weight: 600; }
+.v3-spotcard .v3-badge { position: absolute; z-index: 1; top: 8px; right: 8px; }
+.v3-spotcard .name { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 10px; color: #fff; }
+.v3-spotcard .name strong { display: block; font-size: 16px; font-weight: 800; line-height: 1.15; }
+.v3-spotcard .name small { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.v3-spotcard .body { padding: 10px 12px 12px; display: grid; gap: 6px; }
+
+/* ---------- Bloque de condiciones grandes ---------- */
+.v3-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.v3-stat { padding: 14px 12px 12px; border-right: 1px solid var(--line); min-width: 0; }
+.v3-stat:last-child { border-right: 0; }
+.v3-stat .v3-eyebrow { display: block; margin-bottom: 6px; }
+.v3-stat .v3-num { font-size: clamp(26px, 6vw, 44px); }
+.v3-stat .v3-num small { font-size: .45em; font-weight: 700; margin-left: 2px; color: var(--text-2); letter-spacing: 0; }
+.v3-stat .note { display: block; margin-top: 4px; font-size: 13px; color: var(--text-2); }
+
+/* ---------- Héroe con foto ---------- */
+.v3-hero { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--surface-3) center/cover no-repeat; min-height: 260px; display: flex; flex-direction: column; justify-content: flex-end; }
+.v3-hero::before { content: ""; position: absolute; inset: 0; background: var(--hero-overlay); }
+.v3-hero > * { position: relative; }
+.v3-hero .inner { padding: 20px; color: #fff; }
+.v3-hero .v3-sub { color: rgba(255,255,255,.85); }
+.v3-crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.v3-crumbs a { color: inherit; text-decoration: none; }
+
+/* ---------- Pestañas de día con pico ---------- */
+.v3-daytabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.v3-daytab { display: grid; gap: 2px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.v3-daytab[aria-pressed="true"], .v3-daytab[aria-selected="true"] { border-color: var(--accent-v3); box-shadow: var(--accent-glow); }
+.v3-daytab .d { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.v3-daytab .pk { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); }
+.v3-daytab .pk i { width: 10px; height: 10px; border-radius: 50%; background: var(--rc, var(--r-flat)); }
+
+/* ---------- Barras 24 h (deslizador) ---------- */
+.v3-bars { display: grid; grid-template-columns: repeat(var(--n, 24), 1fr); align-items: end; gap: 3px; height: 120px; padding-top: 6px; touch-action: pan-y; }
+.v3-bars button { all: unset; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.v3-bars button i { display: block; border-radius: 4px 4px 2px 2px; background: var(--rc, var(--r-flat)); min-height: 4px; opacity: .8; }
+.v3-bars button[aria-pressed="true"] i { opacity: 1; outline: 2px solid var(--text); outline-offset: 1px; }
+.v3-bars button:focus-visible i { outline: 2px solid var(--accent-v3); }
+.v3-bars-axis { display: grid; grid-template-columns: repeat(var(--n, 24), 1fr); gap: 3px; font-size: 10px; color: var(--text-3); text-align: center; margin-top: 4px; }
+
+/* ---------- Botones ---------- */
+.v3-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+.v3-btn.primary { background: var(--accent-v3); border-color: var(--accent-v3); color: var(--on-sel); box-shadow: var(--accent-glow); }
+.v3-btn:hover { filter: brightness(1.08); }
+.v3-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.v3-chip[aria-pressed="true"] { color: var(--on-sel); background: var(--accent-v3); border-color: var(--accent-v3); }
+
+/* ---------- Ficha de datos (acceso, fondo, socorrismo...) ---------- */
+.v3-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.v3-facts > div { background: var(--surface); padding: 12px 14px; }
+.v3-facts dt { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+.v3-facts dd { margin: 4px 0 0; font-weight: 600; }
+
+/* ---------- Preguntas frecuentes plegables ---------- */
+.v3-faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.v3-faq summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.v3-faq summary::after { content: "+"; color: var(--accent-v3); font-weight: 800; }
+.v3-faq details[open] summary::after { content: "−"; }
+.v3-faq p { color: var(--text-2); margin: 8px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-spotcard { transition: none; }
+  .v3-spotcard:hover { transform: none; }
+}
+@media (max-width: 420px) {
+  .v3-stats { --cols: 3; }
+  .v3-stat { padding: 12px 8px 10px; }
+  .v3-hero { min-height: 220px; }
+}

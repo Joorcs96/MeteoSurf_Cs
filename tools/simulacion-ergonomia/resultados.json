@@ -1,0 +1,295 @@
+{
+  "aviso": "[SIMULADO] Usuarios sintéticos; fricciones basadas en mediciones [VERIFICADO] de 2026-12-24T23:12:43.787Z",
+  "usuarios": 1000,
+  "semanas": 156,
+  "sesiones": 12707,
+  "tareas": 20310,
+  "quejasTotales": 15547,
+  "quejasPorMilSesiones": 1223.5,
+  "activosAlFinal": 0,
+  "bajasPorMolestia": 997,
+  "porCategoria": {
+    "no encuentra la función": 14248,
+    "botones pequeños": 1090,
+    "lo principal no se ve sin desplazar": 146,
+    "texto pequeño": 63
+  },
+  "porDispositivo": {
+    "iphone-se-375": 1775,
+    "android-360": 5902,
+    "iphone-max-430": 2306,
+    "iphone-390": 5564
+  },
+  "top": [
+    {
+      "tarea": "ahora-condiciones",
+      "cat": "no encuentra la función",
+      "n": 3395,
+      "disp": {
+        "iphone-se-375": 383,
+        "android-360": 1345,
+        "iphone-max-430": 433,
+        "iphone-390": 1234
+      },
+      "detalle": "#/ahora",
+      "porMil": 267.18
+    },
+    {
+      "tarea": "spot-mejor-hora",
+      "cat": "no encuentra la función",
+      "n": 2573,
+      "disp": {
+        "iphone-se-375": 276,
+        "android-360": 1004,
+        "iphone-390": 908,
+        "iphone-max-430": 385
+      },
+      "detalle": "#/spot/Planetario",
+      "porMil": 202.49
+    },
+    {
+      "tarea": "spot-manana",
+      "cat": "no encuentra la función",
+      "n": 1906,
+      "disp": {
+        "iphone-se-375": 173,
+        "iphone-max-430": 265,
+        "android-360": 751,
+        "iphone-390": 717
+      },
+      "detalle": "#/spot/Planetario",
+      "porMil": 150
+    },
+    {
+      "tarea": "ventanas-mejor",
+      "cat": "no encuentra la función",
+      "n": 1623,
+      "disp": {
+        "android-360": 596,
+        "iphone-se-375": 144,
+        "iphone-390": 606,
+        "iphone-max-430": 277
+      },
+      "detalle": "#/ventanas",
+      "porMil": 127.72
+    },
+    {
+      "tarea": "ahora-otro-spot",
+      "cat": "no encuentra la función",
+      "n": 1153,
+      "disp": {
+        "iphone-se-375": 153,
+        "iphone-390": 409,
+        "android-360": 451,
+        "iphone-max-430": 140
+      },
+      "detalle": "#/ahora",
+      "porMil": 90.74
+    },
+    {
+      "tarea": "jornada-comparar",
+      "cat": "no encuentra la función",
+      "n": 924,
+      "disp": {
+        "android-360": 324,
+        "iphone-se-375": 65,
+        "iphone-390": 347,
+        "iphone-max-430": 188
+      },
+      "detalle": "#/jornada",
+      "porMil": 72.72
+    },
+    {
+      "tarea": "spot-tabla",
+      "cat": "no encuentra la función",
+      "n": 793,
+      "disp": {
+        "android-360": 268,
+        "iphone-se-375": 88,
+        "iphone-390": 281,
+        "iphone-max-430": 156
+      },
+      "detalle": "#/spot/Planetario",
+      "porMil": 62.41
+    },
+    {
+      "tarea": "diario-apuntar",
+      "cat": "no encuentra la función",
+      "n": 698,
+      "disp": {
+        "iphone-max-430": 118,
+        "iphone-se-375": 63,
+        "android-360": 280,
+        "iphone-390": 237
+      },
+      "detalle": "#/diario",
+      "porMil": 54.93
+    },
+    {
+      "tarea": "ahora-proximas-horas",
+      "cat": "no encuentra la función",
+      "n": 495,
+      "disp": {
+        "iphone-390": 149,
+        "iphone-max-430": 77,
+        "android-360": 212,
+        "iphone-se-375": 57
+      },
+      "detalle": "#/ahora",
+      "porMil": 38.95
+    },
+    {
+      "tarea": "ahora-condiciones",
+      "cat": "botones pequeños",
+      "n": 458,
+      "disp": {
+        "android-360": 179,
+        "iphone-390": 167,
+        "iphone-se-375": 61,
+        "iphone-max-430": 51
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 36.04
+    },
+    {
+      "tarea": "spot-marea",
+      "cat": "no encuentra la función",
+      "n": 351,
+      "disp": {
+        "iphone-se-375": 24,
+        "android-360": 130,
+        "iphone-390": 126,
+        "iphone-max-430": 71
+      },
+      "detalle": "#/spot/Planetario",
+      "porMil": 27.62
+    },
+    {
+      "tarea": "spot-rewind",
+      "cat": "no encuentra la función",
+      "n": 337,
+      "disp": {
+        "iphone-se-375": 54,
+        "iphone-max-430": 37,
+        "android-360": 116,
+        "iphone-390": 130
+      },
+      "detalle": "#/spot/Planetario",
+      "porMil": 26.52
+    },
+    {
+      "tarea": "ahora-camara",
+      "cat": "botones pequeños",
+      "n": 288,
+      "disp": {
+        "iphone-390": 111,
+        "iphone-se-375": 37,
+        "iphone-max-430": 38,
+        "android-360": 102
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 22.66
+    },
+    {
+      "tarea": "spot-condiciones",
+      "cat": "lo principal no se ve sin desplazar",
+      "n": 146,
+      "disp": {
+        "iphone-se-375": 146
+      },
+      "detalle": "102px",
+      "porMil": 11.49
+    },
+    {
+      "tarea": "ahora-otro-spot",
+      "cat": "botones pequeños",
+      "n": 112,
+      "disp": {
+        "android-360": 41,
+        "iphone-se-375": 15,
+        "iphone-max-430": 25,
+        "iphone-390": 31
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 8.81
+    },
+    {
+      "tarea": "ventanas-mejor",
+      "cat": "botones pequeños",
+      "n": 88,
+      "disp": {
+        "iphone-390": 39,
+        "android-360": 31,
+        "iphone-max-430": 12,
+        "iphone-se-375": 6
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 6.93
+    },
+    {
+      "tarea": "camaras-lista",
+      "cat": "texto pequeño",
+      "n": 63,
+      "disp": {
+        "android-360": 25,
+        "iphone-max-430": 9,
+        "iphone-390": 25,
+        "iphone-se-375": 4
+      },
+      "detalle": "26 textos < 11 px",
+      "porMil": 4.96
+    },
+    {
+      "tarea": "ahora-proximas-horas",
+      "cat": "botones pequeños",
+      "n": 57,
+      "disp": {
+        "iphone-390": 17,
+        "iphone-max-430": 9,
+        "android-360": 24,
+        "iphone-se-375": 7
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 4.49
+    },
+    {
+      "tarea": "diario-apuntar",
+      "cat": "botones pequeños",
+      "n": 45,
+      "disp": {
+        "iphone-se-375": 10,
+        "iphone-max-430": 9,
+        "iphone-390": 16,
+        "android-360": 10
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 3.54
+    },
+    {
+      "tarea": "equipo-encaje",
+      "cat": "botones pequeños",
+      "n": 33,
+      "disp": {
+        "android-360": 12,
+        "iphone-max-430": 4,
+        "iphone-390": 11,
+        "iphone-se-375": 6
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 2.6
+    },
+    {
+      "tarea": "ajustes-unidades",
+      "cat": "botones pequeños",
+      "n": 9,
+      "disp": {
+        "iphone-se-375": 3,
+        "iphone-390": 3,
+        "android-360": 1,
+        "iphone-max-430": 2
+      },
+      "detalle": "Primer fotograma | Último fotograma | Ver en aemet.es →",
+      "porMil": 0.71
+    }
+  ]
+}

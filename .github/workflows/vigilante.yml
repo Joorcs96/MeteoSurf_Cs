@@ -85,7 +85,7 @@ jobs:
           if [ -n "$(git status --porcelain data/rewinds.json)" ]; then
             git add data/rewinds.json
             git commit -m "Auto: actualización de índice de rewinds por vigilante [skip ci]"
-            git push
+            bash scripts/publicar_datos.sh
           else
             echo "Sin cambios pendientes en data/rewinds.json"
           fi

@@ -26,6 +26,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import time
@@ -373,10 +374,29 @@ def ahora_madrid_horas_validas(momento: Optional[datetime] = None) -> bool:
 # ------------------------------------------------------------------ previsión
 
 
+# Open-Meteo limita por IP y las de GitHub Actions son compartidas: un 429 suele
+# pasarse en menos de un minuto. El tope es para toda la ejecución, no por spot:
+# si el límite no se levanta, no se agota el tiempo del trabajo esperando.
+ESPERAS_REINTENTO_S = (10, 30, 65)
+ESPERA_TOTAL_MAX_S = 210
+_espera_acumulada = 0
+
+
 def _json_remoto(url: str) -> Dict[str, Any]:
+    global _espera_acumulada
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=TIEMPO_HTTP) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    for espera in (*ESPERAS_REINTENTO_S, None):
+        try:
+            with urllib.request.urlopen(req, timeout=TIEMPO_HTTP) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            pasajero = exc.code == 429 or exc.code >= 500
+            if espera is None or not pasajero or _espera_acumulada + espera > ESPERA_TOTAL_MAX_S:
+                raise
+            print(f"  [aviso] Open-Meteo respondió {exc.code}; se reintenta en {espera} s.")
+            _espera_acumulada += espera
+            time.sleep(espera)
+    raise AssertionError("inalcanzable")
 
 
 def _actual(datos: Dict[str, Any]) -> Dict[str, Any]:

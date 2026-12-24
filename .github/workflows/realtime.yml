@@ -53,9 +53,7 @@ jobs:
           git add data/realtime.json data/historico_observaciones.jsonl data/historico_observaciones.csv data/MeteoSurf_Historico_Calibracion.xlsx
           if ! git diff --staged --quiet; then
             git commit -m "Auto: observaciones reales de oleaje, nivel del mar y viento [skip ci]"
-            # Otros cron pueden haber publicado mientras se consultaban las estaciones.
-            git pull --rebase origin "$GITHUB_REF_NAME"
-            git push
+            bash scripts/publicar_datos.sh
           else
             echo "Sin cambios en data/realtime.json: las medidas siguen iguales."
           fi

@@ -43,7 +43,7 @@ jobs:
           git add historico_olas.csv
           if ! git diff --staged --quiet; then
             git commit -m "Auto: actualización diaria de previsión e histórico [skip ci]"
-            git push
+            bash scripts/publicar_datos.sh
           else
             echo "Sin cambios pendientes en historico_olas.csv."
           fi

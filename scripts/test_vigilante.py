@@ -267,7 +267,10 @@ class TestEjecucionVigilanteModoPrueba(unittest.TestCase):
         def fn_descarga_mock(cam_id: str):
             return self.mock_frame
 
-        with unittest.mock.patch("scripts.vigilante.subir_clips_a_release") as mock_subir:
+        # Los MP4 simulados van a una carpeta temporal, no a rewinds/ del repositorio.
+        with tempfile.TemporaryDirectory() as tmp, \
+                unittest.mock.patch.object(vigilante, "CLIPS_DIR", Path(tmp)), \
+                unittest.mock.patch("scripts.vigilante.subir_clips_a_release") as mock_subir:
             res = vigilante.ejecutar_vigilante(
                 duracion_minutos=1.0,
                 modo_prueba=True,

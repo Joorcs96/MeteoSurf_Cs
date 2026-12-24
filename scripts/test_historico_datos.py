@@ -19,7 +19,9 @@ from __future__ import annotations
 import csv
 import json
 import os
+import shutil
 import subprocess
+import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -54,14 +56,20 @@ class TestHistoricoDatos(unittest.TestCase):
         """Verifica que ejecutar el archivador varias veces produce el mismo recuento sin duplicados."""
         from scripts.archivar_historico import archivar_snapshot_actual, cargar_historico_existente
 
-        previos = cargar_historico_existente(JSONL_PATH)
+        # Sobre copias: la prueba no debe reescribir los datos del repositorio.
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        jsonl = Path(shutil.copy(JSONL_PATH, tmp))
+        csv_copia = Path(shutil.copy(CSV_PATH, tmp))
+
+        previos = cargar_historico_existente(jsonl)
         conteo_inicial = len(previos)
         self.assertGreater(conteo_inicial, 0, "El histórico acumulado debe contener registros")
 
         # Primera ejecución de append
-        anadidos_1, total_1 = archivar_snapshot_actual(jsonl_path=JSONL_PATH, csv_path=CSV_PATH)
+        anadidos_1, total_1 = archivar_snapshot_actual(jsonl_path=jsonl, csv_path=csv_copia)
         # Segunda ejecución de append
-        anadidos_2, total_2 = archivar_snapshot_actual(jsonl_path=JSONL_PATH, csv_path=CSV_PATH)
+        anadidos_2, total_2 = archivar_snapshot_actual(jsonl_path=jsonl, csv_path=csv_copia)
 
         self.assertEqual(anadidos_2, 0, "Una segunda ejecución consecutiva con el mismo snapshot debe añadir 0 duplicados")
         self.assertEqual(total_1, total_2, "El total no debe variar en ejecuciones repetidas")
@@ -87,7 +95,8 @@ class TestHistoricoDatos(unittest.TestCase):
         self.assertGreaterEqual(len(historico), 800, "Debe haber al menos 800 registros recuperados")
 
         tipos_validos = {"BOYA", "MAREOGRAFO", "VIENTO"}
-        estaciones_validas = {2630, 2720, 1712, 3655, 4660, 4661}
+        # 3651 (mareógrafo de Valencia) es la reserva que usa realtime.py si Sagunto no responde.
+        estaciones_validas = {2630, 2720, 1712, 3651, 3655, 4660, 4661}
 
         for k, reg in historico.items():
             self.assertIn(reg["tipo_sensor"], tipos_validos)
@@ -124,11 +133,15 @@ class TestHistoricoDatos(unittest.TestCase):
         """Verifica la apertura del archivo .xlsx, sus 6 hojas y la ausencia de errores de fórmula."""
         from scripts.exportar_excel import exportar_excel
 
-        # Asegurar exportación fresca
-        exportar_excel(EXCEL_PATH)
-        self.assertTrue(EXCEL_PATH.exists(), "El archivo Excel generado debe existir")
+        self.assertTrue(EXCEL_PATH.exists(), "El Excel publicado debe existir")
+        # Exportación fresca, en una carpeta temporal para no ensuciar el repositorio.
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        excel = tmp / EXCEL_PATH.name
+        exportar_excel(excel)
+        self.assertTrue(excel.exists(), "El archivo Excel generado debe existir")
 
-        wb = openpyxl.load_workbook(str(EXCEL_PATH), data_only=False)
+        wb = openpyxl.load_workbook(str(excel), data_only=False)
         hojas_esperadas = [
             "Resumen",
             "Observaciones Boyas",

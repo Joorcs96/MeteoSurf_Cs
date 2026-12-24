@@ -109,13 +109,14 @@ async function getHls() {
   return hlsLib;
 }
 
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
 function msg(el, title, text) {
   el.insertAdjacentHTML('beforeend', `<div class="cam-msg"><div><b>${title}</b>${text}</div></div>`);
 }
 
 // Pinta la cámara en el contenedor .cam
 export async function playCam(el, cam, { autoplay = true } = {}) {
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   stopCam(el);
   const session = sessions.get(el);
   el.dataset.cameraType = cam?.embedType || '';
@@ -485,16 +486,26 @@ export function reproducirClip(el, clip, { onError } = {}) {
   el.appendChild(video);
   // Soporte universal para móvil y web: intento con fetch(clip.url) + Blob,
   // con respaldo directo inmediato para URLs sin CORS o release directa.
-  let blobUrl = '';
+  // Si mientras llega el archivo se cambia de cámara, el `blob` ya no lo usa
+  // nadie: sin comprobar la sesión se quedaba una URL de objeto viva en memoria
+  // (la limpieza ya había corrido antes de crearla).
+  const sesion = sessions.get(el);
+  let url = '';
   if (typeof fetch === 'function' && !clip.url.startsWith('data:') && !clip.url.includes('github.com')) {
     fetch(clip.url, { mode: 'cors' })
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })
       .then((b) => {
         if (!b.size) throw new Error('Blob vacío');
-        blobUrl = URL.createObjectURL(b);
-        video.src = blobUrl;
+        if (sessions.get(el) !== sesion) return;
+        url = URL.createObjectURL(b);
+        video.src = url;
       })
-      .catch(() => { video.src = clip.url; });
+      .catch((e) => {
+        if (sessions.get(el) !== sesion) return;
+        // Segundo intento: la URL directa.
+        video.src = clip.url;
+        onError?.(`No se ha podido traer el clip (${e.message}). Se intenta con la descarga directa.`);
+      });
   } else {
     video.src = clip.url;
   }
@@ -502,7 +513,7 @@ export function reproducirClip(el, clip, { onError } = {}) {
     video.pause();
     video.removeAttribute('src');
     video.load();
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    if (url) URL.revokeObjectURL(url);
   });
   return video;
 }
@@ -513,6 +524,8 @@ export function playClip(el, clip) {
   const video = reproducirClip(el, clip, {
     onError: (m) => { if (sessions.get(el) === session) msg(el, 'Clip con problemas', esc(m)); },
   });
+  // Si la descarga directa funciona, el aviso ya no debe tapar el vídeo.
+  video.addEventListener('playing', () => { if (sessions.get(el) === session) el.querySelector('.cam-msg')?.remove(); });
   const label = document.createElement('div');
   label.className = 'cam-overlay';
   const badge = document.createElement('span');

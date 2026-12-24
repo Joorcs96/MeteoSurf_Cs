@@ -14,7 +14,6 @@ import http.server
 import os
 import re
 import shutil
-import socketserver
 import subprocess
 import tempfile
 import threading
@@ -30,17 +29,25 @@ class SilentHTTPHandler(http.server.SimpleHTTPRequestHandler):
 class TestUIResponsive(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.port = 8766
         cls.root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         
         # Iniciar servidor HTTP en hilo demonio
-        cls.httpd = socketserver.TCPServer(("127.0.0.1", cls.port), lambda *args, **kwargs: SilentHTTPHandler(*args, directory=cls.root_dir, **kwargs))
+        # Con hilos: el navegador abre varias conexiones a la vez y un servidor de
+        # una sola se quedaba esperando a una vacía, con la página en el esqueleto.
+        # Puerto 0 = uno libre, para no chocar con otro servidor.
+        cls.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), lambda *args, **kwargs: SilentHTTPHandler(*args, directory=cls.root_dir, **kwargs))
+        cls.port = cls.httpd.server_address[1]
         cls.server_thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
         cls.server_thread.start()
         time.sleep(0.5)
 
-        cls.edge_path = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-        cls.has_edge = os.path.exists(cls.edge_path)
+        # Edge en el portátil de Jordi; Chrome en GitHub Actions.
+        candidatos = [
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            shutil.which("google-chrome"),
+            shutil.which("chromium"),
+        ]
+        cls.navegador = next((c for c in candidatos if c and os.path.exists(c)), None)
 
     @classmethod
     def tearDownClass(cls):
@@ -51,13 +58,13 @@ class TestUIResponsive(unittest.TestCase):
             pass
 
     def _render_page_dom(self, url, width, height):
-        if not self.has_edge:
-            self.skipTest("Microsoft Edge no está disponible para pruebas headless de renderizado")
+        if not self.navegador:
+            self.skipTest("No hay Edge ni Chrome para las pruebas headless de renderizado")
             
         temp_profile = tempfile.mkdtemp()
         try:
             cmd = [
-                self.edge_path,
+                self.navegador,
                 "--headless=new",
                 f"--user-data-dir={temp_profile}",
                 f"--window-size={width},{height}",
@@ -67,7 +74,7 @@ class TestUIResponsive(unittest.TestCase):
                 url
             ]
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=45, encoding="utf-8", errors="replace")
-            self.assertEqual(res.returncode, 0, f"Edge falló con código {res.returncode}: {res.stderr}")
+            self.assertEqual(res.returncode, 0, f"El navegador falló con código {res.returncode}: {res.stderr}")
             return res.stdout
         finally:
             shutil.rmtree(temp_profile, ignore_errors=True)

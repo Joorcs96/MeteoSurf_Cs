@@ -2,6 +2,22 @@
 
 Dudas que no se pueden resolver sin decisión de Jordi. Se aplicó la opción conservadora y se siguió.
 
+## 24/12/2026 · Los datos "en tiempo real" llegan solo unas 4 veces al día
+
+La tarea de la boya está puesta cada hora, pero GitHub la retrasa: el 24/12 se ejecutó a las 01:11, 06:56, 14:40 y 20:54. La web avisa bien de la antigüedad, pero la corrección con boya (máximo 3 h) casi nunca se aplica.
+
+1. **(Recomendada)** Dejarlo así: es gratis y la web ya dice la edad del dato.
+2. Lanzar la tarea desde el servidor de avisos de Cloudflare cada hora. Puntual, pero necesita guardar allí una clave de GitHub.
+3. Leer la boya directamente desde el móvil. Habría que comprobar si Puertos del Estado lo permite.
+
+## 24/12/2026 · Borrar las ramas que sobran
+
+La lista con motivos está en `PROGRESO.md` (24/12). No se ha borrado nada.
+
+1. **(Recomendada)** Borrarlas todas, y también el worktree `rewind-movil`.
+2. Borrar solo las locales y dejar las de GitHub.
+3. No borrar nada.
+
 ## 08/11/2026 · Solución definitiva y consistente de Morro de Gos y Trinimar (como el resto de webcams)
 
 - **Causa raíz:** SkylineWebcams bloquea activamente la integración en webs de terceros (cabeceras SAMEORIGIN, cortinillas de copyright_violation con origen github.io y bloqueo en móviles de iframes con sandbox, lo que causaba pantalla negra y «Búfer» infinito en los teléfonos de Jordi).

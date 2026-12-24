@@ -1,0 +1,107 @@
+name: MeteoSurf_Cs · Pruebas
+
+# Todas las pruebas que no dependen de cámaras ni servicios externos en directo.
+# Los commits automáticos de datos no lo lanzan (usan GITHUB_TOKEN y [skip ci]).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web y simulación
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Sintaxis de JavaScript y JSON
+        run: |
+          set -e
+          for f in js/*.js sw.js worker/src/*.js; do node --check "$f"; done
+          git ls-files -z '*.json' | xargs -0 -n1 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))'
+      - name: Jornada
+        run: node --test tests/jornada.test.mjs
+      - name: Avisos
+        run: node js/test_notificaciones.mjs
+      - name: Calibración
+        run: node scripts/test_calibracion.mjs
+      - name: Detector, mapa, cámaras y Rewind
+        run: |
+          set -e
+          for f in tools/test_*.js; do echo "== $f"; node "$f"; done
+      - name: Simulación de 12 meses
+        run: node tools/simulacion-12m/verificar-resultados.mjs
+
+  python:
+    name: Python e interfaz
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencias
+        run: |
+          python -m pip install --disable-pip-version-check openpyxl Pillow numpy
+          command -v ffmpeg > /dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+      - name: Sintaxis
+        run: python -m compileall -q backend scripts tests
+      - name: Backend y verificador de cámaras
+        run: python -m unittest backend.test_actualizar_prevision backend.test_motor_fisica tests.test_webcam_verifier
+      - name: Datos reales e histórico
+        run: python -m unittest scripts.test_realtime scripts.test_historico_datos
+      - name: Rewind y vigilante
+        run: python -m unittest scripts.test_rewind scripts.test_vigilante
+      - name: Interfaz en móvil y escritorio
+        run: python -m unittest scripts.test_ui_responsive
+
+  worker:
+    name: Servidor de avisos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  movil:
+    name: App móvil
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: surfline-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Tipos
+        run: npx tsc --noEmit
+      - name: Simulaciones
+        run: |
+          set -e
+          npx tsc -p tsconfig.pruebas.json
+          for s in simulacion_e2e test_surf_tracker simulacion_200_usuarios simulacion_10000_50anios; do
+            echo "== $s"
+            node ".expo/pruebas/scripts/$s.js"
+          done

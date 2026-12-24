@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.sim.json",
+  "compilerOptions": {
+    "outDir": "./.expo/pruebas",
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "scripts/simulacion_e2e.ts",
+    "scripts/test_surf_tracker.ts",
+    "scripts/simulacion_200_usuarios.ts",
+    "scripts/simulacion_10000_50anios.ts"
+  ]
+}

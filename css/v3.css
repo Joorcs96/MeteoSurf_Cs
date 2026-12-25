@@ -415,3 +415,35 @@ body { background: var(--bg); }
   .v3-ficha .v3-driver strong { font-size: 14px; }
   .v3-ficha .v3-driver .v3-eyebrow { letter-spacing: 0; text-transform: none; }
 }
+
+/* ---------- Ajustes de pulido v3 (sin solapes y más aire útil arriba) ---------- */
+.v3-hero .hero-now-cam-box .cam-overlay,
+.v3-hero .hero-now-cam-box .cam-badge,
+.v3-hero .hero-now-cam-box .cam-msg { display: none; }
+.v3-hour-scroll .v3-bars button[aria-pressed=true] { background: color-mix(in srgb, var(--accent-v3) 10%, transparent); box-shadow: inset 0 -2px 0 var(--accent-v3); }
+.v3-local { border: 1px solid var(--line); }
+.v3-local .v3-spotcard { border: 0; border-bottom: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.v3-local-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 0 10px; }
+.v3-local-meta p { margin: 0; font-size: 13px; color: var(--text-2); }
+.v3-local .v3-favorite { position: static; flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+.v3-local details { margin-top: 0; }
+.v3-ahora-spots .v3-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; margin-bottom: 8px; }
+.v3-ahora-spots .v3-section-head h2 { margin: 0; }
+@media (min-width: 800px) {
+  .v3-ahora-spots { order: 2; }
+  .v3-ahora-hero { order: 3; }
+  .v3-ahora-hours { order: 4; }
+}
+@media (max-width: 799px) {
+  .v3-ahora > .v3-ahora-head { flex-wrap: nowrap; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .v3-ahora > .v3-ahora-head > div { min-width: 0; }
+  .v3-ahora .v3-page-title { font-size: 18px; line-height: 1.15; }
+  .v3-ahora > .v3-ahora-head .v3-sub { font-size: 13px; margin: 2px 0 0; }
+  .v3-ahora .v3-picker { flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; white-space: nowrap; }
+  .v3-ahora .v3-picker select { max-width: 144px; }
+  .v3-ahora .v3-hero { min-height: 220px; }
+  .v3-ahora .v3-hero .inner { padding: 48px 14px 4px; }
+  .v3-ahora .v3-hero .hero-now-actions { padding: 4px 10px 8px; gap: 6px; }
+  .v3-ahora .v3-ahora-hero { margin-top: 4px; }
+  .v3-ahora .v3-ahora-hours { margin-top: 6px; }
+}

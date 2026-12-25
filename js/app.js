@@ -479,8 +479,10 @@ function renderAhora() {
     const url = '#/spot/' + encodeURIComponent(spot.id);
     return `<div class="v3-local">
       ${v3SpotCard(spot, fc?.spots?.[spot.id], { distKm: distRef(spot) })}
-      <button class="v3-btn v3-favorite" data-fav="${esc(spot.id)}" aria-label="Favorito ${esc(spot.name)}" aria-pressed="${favs.has(spot.id)}">${ICON.star}</button>
-      <p>${v3Rng(h?.surf)} · ${rnd(h?.swells?.[0]?.t ?? h?.wavePeriod)} s · ${kmh(h?.windSpeed)}</p>
+      <div class="v3-local-meta">
+        <p>${v3Rng(h?.surf)} · ${rnd(h?.swells?.[0]?.t ?? h?.wavePeriod)} s · ${kmh(h?.windSpeed)}</p>
+        <button class="v3-btn v3-favorite" data-fav="${esc(spot.id)}" aria-label="Favorito ${esc(spot.name)}" aria-pressed="${favs.has(spot.id)}">${ICON.star}</button>
+      </div>
       <details><summary>Recomendación</summary>${esc(recomendacion)}</details>
       <div class="v3-local-actions">
         <a href="${url}">Spot</a>
@@ -1017,7 +1019,7 @@ function bindFavs() {
     });
     toast(favs.has(b.dataset.fav) ? 'Añadido a favoritos' : 'Quitado de favoritos');
     if (view.querySelector('.v3-ahora')) {
-      if ($('#home-sort-select').value === 'fav') route();
+      if ($('#home-sort-select')?.value === 'fav') route();
     } else if (state.zone === 'fav' && !location.hash.startsWith('#/spot')) renderPrevision();
   }));
 }
@@ -1422,15 +1424,18 @@ function spotDaySummary(f, dayIdx, selIdx) {
   const window = bestWindowToday({ days: [day] });
   const hour = (n) => String(n).padStart(2, '0') + ':00';
   const winTxt = window ? hour(window.from) + '–' + hour(window.to) : best ? 'sin tramo favorable' : 'Sin dato';
-  const peakHour = best && best.hour != null ? `${String(best.hour).padStart(2, '0')}:00` : 'Sin dato';
-  const peakTxt = best ? `${ratingLabel(best.rating)} (${v3Rng(best.surf)})` : 'Sin dato';
+  const peakHour = best && best.hour != null ? `${String(best.hour).padStart(2, '0')}:00` : null;
+  const peakTxt = best ? `${ratingLabel(best.rating)} (${v3Rng(best.surf)})` : null;
   const wN = sel?.windSpeed != null && !isNaN(sel.windSpeed) ? Math.round(sel.windSpeed) : null;
   const windTxt = wN == null ? 'Sin dato' : `${wN} km/h${sel.wind?.label ? ` ${sel.wind.label.toLowerCase()}` : ''}`;
   const tideTxt = sel?.tide != null && !isNaN(sel.tide) ? `${sel.tide >= 0 ? '+' : ''}${sel.tide.toFixed(2).replace('.', ',')} m` : 'Sin dato';
   const sst = sel?.sst ?? best?.sst;
   const aguaTxt = sst != null && !isNaN(sst) ? `${Math.round(sst)} °C` : 'Sin dato';
   const traje = sst != null && !isNaN(sst) ? wetsuit(sst) : '';
-  return `<b>Resumen del día.</b> Pico a las ${peakHour}: ${esc(peakTxt)}. Mejor ventana ${winTxt}, viento ${esc(windTxt)}. Marea ${esc(tideTxt)}; agua ${esc(aguaTxt)}${traje ? ` · ${esc(traje)}` : ''}.`;
+  const peakSentence = best
+    ? `Pico${peakHour ? ` a las ${peakHour}` : ''}: ${esc(peakTxt)}.`
+    : 'Sin datos suficientes para determinar el pico del día.';
+  return `<b>Resumen del día.</b> ${peakSentence} Mejor ventana ${winTxt}, viento ${esc(windTxt)}. Marea ${esc(tideTxt)}; agua ${esc(aguaTxt)}${traje ? ` · ${esc(traje)}` : ''}.`;
 }
 
 function spotTideBlock(day, dayIdx) {

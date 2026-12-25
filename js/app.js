@@ -8,6 +8,7 @@ import { iniciarCapas, motorLeaflet } from './mapa-capas.js';
 import { puntosSector, puntoEnRumbo, LARGO_FLECHA } from './orientaciones-mapa.js';
 import { createJornadaView } from './jornada.js';
 import { initNotificaciones } from './notificaciones.js';
+import { fmtAltura, fmtRango, fmtViento, fmtTemp, hayPreferenciaUnidades } from './unidades.js';
 // Onboarding para principiantes: solo se abre desde la ayuda voluntaria
 function showOnboarding() {
   const overlay = document.querySelector('.onboard-overlay');
@@ -108,14 +109,15 @@ function sortSpots(list, mode, fc, pos) {
 }
 
 // ---------- Formato ----------
-const m = (x) => (x == null || isNaN(x) ? '–' : x.toFixed(1));
+const m = (x) => (x == null || isNaN(x) ? '–' : (typeof hayPreferenciaUnidades === 'function' && hayPreferenciaUnidades()) ? fmtAltura(x) : x.toFixed(1));
 const range = (s) => {
   if (!s || s.min == null || s.max == null || isNaN(s.min) || isNaN(s.max)) return '–';
+  if (typeof hayPreferenciaUnidades === 'function' && hayPreferenciaUnidades()) return fmtRango(s.min, s.max);
   const a = Math.max(0, Math.round(s.min * 10) / 10), b = Math.round(s.max * 10) / 10;
   if (b < 0.2) return '0–0.2';
   return a === b ? `${a}` : `${a}–${b}`;
 };
-const kmh = (x) => (x == null || isNaN(x) ? '–' : Math.round(x) + ' km/h');
+const kmh = (x) => (x == null || isNaN(x) ? '–' : (typeof hayPreferenciaUnidades === 'function' && hayPreferenciaUnidades()) ? fmtViento(x) : Math.round(x) + ' km/h');
 const rnd = (x) => (x == null || isNaN(x) ? '–' : Math.round(x));
 const DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const MON = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -244,6 +246,11 @@ function renderJornada() {
 }
 
 // ---------- Rutas ----------
+const viewCtx = () => ({
+  view, state, store, favs, esc, ratingCls, ratingLabel, range, m, kmh, rnd,
+  dayName, dayShort, footer, toast
+});
+
 function route() {
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   const raw = location.hash.replace(/^#\/?/, '');
@@ -261,6 +268,10 @@ function route() {
   document.body.classList.toggle('vista-home', page === 'ahora');
   document.body.classList.toggle('vista-camaras', page === 'camaras');
   document.body.classList.toggle('vista-calendario', page === 'calendario');
+  document.body.classList.toggle('vista-ventanas', page === 'ventanas');
+  document.body.classList.toggle('vista-equipo', page === 'equipo');
+  document.body.classList.toggle('vista-diario', page === 'diario');
+  document.body.classList.toggle('vista-ajustes', page === 'ajustes');
   const activeNav = isJornada ? 'jornada'
     : page === 'favoritos' || page === 'calendario' || page === 'spot' ? 'prevision'
     : !page || page === 'ahora' ? 'ahora'
@@ -281,6 +292,10 @@ function route() {
   if (page === 'asistente') return renderAssistant();
   if (page === 'calendario') return renderCalendario();
   if (page === 'pro') return renderPro();
+  if (page === 'ventanas') return import('./ventanas.js').then((mod) => mod.renderVentanas(viewCtx()));
+  if (page === 'equipo') return import('./equipo.js').then((mod) => mod.renderEquipo(viewCtx()));
+  if (page === 'diario') return import('./diario.js').then((mod) => mod.renderDiario(viewCtx()));
+  if (page === 'ajustes') return import('./ajustes.js').then((mod) => mod.renderAjustes(viewCtx()));
   if (page === 'favoritos') { state.zone = 'fav'; return renderPrevision(); }
   if (page === 'prevision') {
     if (state.zone === 'fav') state.zone = 'all';
@@ -2040,23 +2055,31 @@ function abrirHojaSpot(spot) {
     const h = hs[hi], sw = h.swells[0];
     const tope = Math.max(0.6, ...hs.map((x) => x.surf.max));
     const hora = String(h.hour).padStart(2, '0') + ':00';
+    const badge = (r) => (r == null || isNaN(r)
+      ? '<span class="v3-badge r-na">Sin datos</span>'
+      : `<span class="v3-badge ${ratingCls(r)}"><b>${r}</b>${esc(ratingLabel(r))}</span>`);
+    const ini3 = Math.max(0, Math.min(hi - 1, Math.max(0, hs.length - 3)));
+    const tres = hs.slice(ini3, ini3 + 3).map((x, k) => ({ x, idx: ini3 + k }));
     el.innerHTML = `
       <div class="hoja-asa" aria-hidden="true"></div>
       <header>
         <div><h2>${esc(spot.name)}</h2><p>${esc(spot.zoneName)}</p></div>
-        <a class="hoja-ficha" href="#/spot/${encodeURIComponent(spot.id)}">Ficha completa</a>
+        <a class="hoja-ficha v3-btn primary" href="#/spot/${encodeURIComponent(spot.id)}">Ver previsión</a>
         <button type="button" class="hoja-x" aria-label="Cerrar">×</button>
       </header>
       <nav class="hoja-dias" aria-label="Día">${dias.map((x, i) => `<button type="button" data-d="${i}" class="${i === di ? 'on' : ''} ${ratingCls(x.rating)}"><i></i>${dayName(x.date, i).slice(0, 3)}</button>`).join('')}</nav>
       <div class="hoja-ahora ${ratingCls(h.rating)}">
         <div class="hoja-altura num">${range(h.surf)}<small> m</small></div>
-        <div><span class="rating-pill ${ratingCls(h.rating)}">${ratingLabel(h.rating)}</span><div class="hoja-hora">${textoDia(d.date, di)} · ${hora}</div></div>
+        <div><div class="hoja-badge">${badge(h.rating)}</div><div class="hoja-hora">${textoDia(d.date, di)} · ${hora}</div></div>
+      </div>
+      <div class="v3-hoja-tres" role="group" aria-label="Tres horas de la jornada">
+        ${tres.map(({ x, idx }) => `<button type="button" data-h="${idx}" class="${idx === hi ? 'on' : ''} ${ratingCls(x.rating)}" aria-pressed="${idx === hi}" aria-label="${String(x.hour).padStart(2, '0')}:00, ${esc(ratingLabel(x.rating))}, ${range(x.surf)} m"><small>${String(x.hour).padStart(2, '0')}h</small><i></i><b>${x.rating == null || isNaN(x.rating) ? '–' : x.rating}</b><span>${esc(ratingLabel(x.rating))}</span></button>`).join('')}
       </div>
       <div class="hoja-datos">
         <span>${ICON.wave}${m(sw?.h)} m · ${sw?.t ? Math.round(sw.t) + ' s' : '–'} ${dirArrow(sw?.dir)} ${compass(sw?.dir)}</span>
-        <span>${ICON.wind}${h.windSpeed != null && !isNaN(h.windSpeed) ? Math.round(h.windSpeed) + ' km/h' : '–'} ${dirArrow(h.windDir)} <span class="wind-tag wind-${h.wind?.key ?? 'na'}">${esc(h.wind?.label ?? '–')}</span></span>
+        <span>${ICON.wind}${fmtViento(h.windSpeed)} ${dirArrow(h.windDir)} <span class="wind-tag wind-${h.wind?.key ?? 'na'}">${esc(h.wind?.label ?? '–')}</span></span>
         ${h.tide != null ? `<span>Marea ${h.tide >= 0 ? '+' : ''}${h.tide.toFixed(2)} m</span>` : ''}
-        ${h.sst != null ? `<span>Agua ${Math.round(h.sst)} °C</span>` : ''}
+        ${h.sst != null ? `<span>Agua ${fmtTemp(h.sst)}</span>` : ''}
       </div>
       <div class="hoja-horas" role="group" aria-label="Hora del día">
         ${hs.map((x, i) => `<button type="button" data-h="${i}" class="${i === hi ? 'on' : ''} ${ratingCls(x.rating)}" aria-label="${String(x.hour).padStart(2, '0')}:00, ${range(x.surf)} m"><i style="height:${Math.max(6, Math.round((x.surf.mid / tope) * 100))}%"></i>${x.hour % 3 === 0 ? `<em>${x.hour}</em>` : ''}</button>`).join('')}
@@ -2077,7 +2100,8 @@ function abrirHojaSpot(spot) {
 
 async function renderMap() {
   document.title = 'Mapa · MeteoSurf_Cs';
-  view.innerHTML = '<div class="mapa-full"><div id="map"></div><div id="map3d" hidden></div><div id="map-capas" class="mapa-ui"></div><div id="map-capas-3d" class="mapa-ui"></div><button type="button" id="btn-3d" class="mapa-3d" aria-pressed="false" aria-label="Cambiar entre mapa plano y relieve en 3D">3D</button><button type="button" id="btn-base" class="mapa-3d mapa-base" aria-pressed="false" aria-label="Cambiar entre mapa de calles y satélite" hidden>Sat</button></div>';
+  const leyenda = `<div class="v3-mapa-leyenda" role="note" aria-label="Escala de notas"><span class="v3-eyebrow">Escala</span><div class="v3-mapa-leyenda-items">${RATINGS.map((r, i) => `<span class="r${i}"><i></i>${esc(r.label)}</span>`).join('')}</div></div>`;
+  view.innerHTML = `<div class="mapa-full"><div id="map"></div><div id="map3d" hidden></div><div id="map-capas" class="mapa-ui"></div><div id="map-capas-3d" class="mapa-ui"></div>${leyenda}<button type="button" id="btn-3d" class="mapa-3d" aria-pressed="false" aria-label="Cambiar entre mapa plano y relieve en 3D">3D</button><button type="button" id="btn-base" class="mapa-3d mapa-base" aria-pressed="false" aria-label="Cambiar entre mapa de calles y satélite" hidden>Sat</button></div>`;
   if (!window.L) {
     if (!window._cargaLeaflet) {
       window._cargaLeaflet = (async () => {

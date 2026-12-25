@@ -16,7 +16,13 @@ export function SpotCard({
 }) {
   const { theme } = useTheme();
   return (
-    <TouchableOpacity style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]} onPress={onPress} activeOpacity={0.85}>
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={`${spot.name}, ${stars == null ? 'sin datos' : `${stars} sobre 7`}`}
+      style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}
+      onPress={onPress}
+      activeOpacity={0.85}
+    >
       <ImageBackground source={spot.photo?.thumb ? { uri: spot.photo.thumb } : undefined} style={[styles.photo, { backgroundColor: theme.surface3 }]} imageStyle={styles.photoImg}>
         <View style={styles.photoOverlay} />
         {distanceKm != null && distanceKm > 0 ? (

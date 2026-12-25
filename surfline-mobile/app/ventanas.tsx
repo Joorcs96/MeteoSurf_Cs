@@ -1,125 +1,343 @@
-﻿import React, { useEffect, useState, useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity } from "react-native";
-import { useRouter } from "expo-router";
-import { SPOTS } from "../src/data/spotsData";
-import { fetchSpotForecast, generateOfflineForecast } from "../src/core/parsers/forecastParser";
-import { getForecastFromCache, saveForecastToCache } from "../src/services/storage/forecastCache";
-import { useTheme, getRatingColor, getRatingLabel } from "../src/theme/colors";
-import { SectionHeader } from "../src/components/v3/SectionHeader";
-import { RatingBadge } from "../src/components/v3/RatingBadge";
+﻿import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { SPOTS, Spot } from '../src/data/spotsData';
+import { useForecasts } from '../src/services/useForecasts';
+import { useTheme, getRatingColor } from '../src/theme/colors';
+import { SectionHeader } from '../src/components/v3/SectionHeader';
+import { RatingBadge } from '../src/components/v3/RatingBadge';
+import { clock, decimal, score, week } from '../src/core/forecastView';
+import type { HourlyForecast } from '../src/core/parsers/forecastParser';
 
-function fmtH(m) { return m == null || !Number.isFinite(m) ? "–" : m.toFixed(1).replace(".", ","); }
-const DAY_NAMES = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+interface WindowEntry {
+  key: string;
+  spot: Spot;
+  dayLabel: string;
+  rangeLabel: string;
+  avgScore: number;
+  minScore: number;
+  best: HourlyForecast;
+}
+
+const MIN_FILTERS = [
+  { label: 'Todas', min: 0 },
+  { label: '≥ 3', min: 3 },
+  { label: '≥ 4', min: 4 },
+  { label: '≥ 5', min: 5 },
+] as const;
 
 export default function VentanasScreen() {
   const { theme } = useTheme();
   const router = useRouter();
-  const [bySpot, setBySpot] = useState({});
+  const { forecasts, now, loading } = useForecasts();
+  const [minScore, setMinScore] = useState<number>(0);
 
-  useEffect(() => {
-    let mounted = true;
-    SPOTS.forEach(async (spot) => {
-      try {
-        const cached = await getForecastFromCache(spot.id);
-        if (cached && mounted) setBySpot((p) => ({ ...p, [spot.id]: cached }));
-        const fresh = await fetchSpotForecast(spot);
-        if (!mounted) return;
-        setBySpot((p) => ({ ...p, [spot.id]: fresh }));
-        saveForecastToCache(fresh).catch(() => {});
-      } catch {
-        if (!mounted) return;
-        setBySpot((p) => (p[spot.id] ? p : { ...p, [spot.id]: generateOfflineForecast(spot) }));
-      }
-    });
-    return () => { mounted = false; };
-  }, []);
+  const days = useMemo(() => week(now), [now]);
 
-  const windows = useMemo(() => {
-    const out = [];
-    const now = new Date();
+  const windows = useMemo<WindowEntry[]>(() => {
+    const out: WindowEntry[] = [];
     for (const spot of SPOTS) {
-      const hs = (bySpot[spot.id]?.hours || []);
-      for (let d = 0; d < 7; d++) {
-        const start = d * 24;
-        for (let h = 7; h <= 19; h += 3) {
-          const block = hs.slice(start + h, start + h + 3);
-          if (block.length === 0) continue;
-          const avg = block.reduce((a, x) => a + x.rating.stars, 0) / block.length;
-          const best = block.reduce((b, x) => (!b || x.rating.stars > b.rating.stars ? x : b), null);
-          if (!best) continue;
-          const dt = new Date(now); dt.setDate(now.getDate() + d);
-          out.push({ spot, day: d === 0 ? "Hoy" : d === 1 ? "Mañana" : DAY_NAMES[dt.getDay()], hour: `${String(h).padStart(2,"0")}:00-${String(h+3).padStart(2,"0")}:00`, stars: avg, best });
+      const hs = forecasts[spot.id]?.hours ?? [];
+      for (const day of days) {
+        const dayHours = hs.filter(
+          (h) =>
+            h.time.startsWith(day.key) &&
+            h.time >= now &&
+            !h.missing &&
+            (h.daylight ?? (h.hour >= 7 && h.hour <= 20))
+        );
+        for (let i = 0; i + 2 < dayHours.length; i++) {
+          const b0 = dayHours[i];
+          const b1 = dayHours[i + 1];
+          const b2 = dayHours[i + 2];
+          if (b1.hour !== b0.hour + 1 || b2.hour !== b0.hour + 2) continue;
+          const scores = [score(b0), score(b1), score(b2)];
+          if (scores.some((v) => v == null)) continue;
+          const validScores = scores as number[];
+          const avg = validScores.reduce((a, b) => a + b, 0) / 3;
+          const minS = Math.min(...validScores);
+          const block = [b0, b1, b2];
+          const best = block.reduce((acc, item) =>
+            (score(item) ?? -1) > (score(acc) ?? -1) ? item : acc
+          );
+          out.push({
+            key: `${spot.id}_${b0.time}`,
+            spot,
+            dayLabel: day.label,
+            rangeLabel: `${clock(b0.hour)}–${clock(b2.hour + 1)}`,
+            avgScore: avg,
+            minScore: minS,
+            best,
+          });
         }
       }
     }
-    return out.filter((w) => w.stars >= 2.5).sort((a,b) => b.stars - a.stars).slice(0, 20);
-  }, [bySpot]);
+    // Una mejor ventana por spot y día para evitar repetir franjas solapadas
+    const bestBySpotDay = new Map<string, WindowEntry>();
+    for (const entry of out) {
+      const k = `${entry.spot.id}_${entry.dayLabel}`;
+      const prev = bestBySpotDay.get(k);
+      if (!prev || entry.avgScore > prev.avgScore) {
+        bestBySpotDay.set(k, entry);
+      }
+    }
+    return Array.from(bestBySpotDay.values())
+      .filter((w) => Math.round(w.avgScore) >= minScore)
+      .sort((a, b) => b.avgScore - a.avgScore || b.minScore - a.minScore)
+      .slice(0, 20);
+  }, [forecasts, days, now, minScore]);
 
-  const calendar = useMemo(() => {
-    const now = new Date();
-    const days = Array.from({length:7}, (_,d)=>{ const dt=new Date(now); dt.setDate(now.getDate()+d); return d===0?"Hoy":d===1?"Mañ":" "+DAY_NAMES[dt.getDay()]; });
-    return { days, rows: SPOTS.slice(0,10).map((spot)=>{
-      const hs = (bySpot[spot.id]?.hours || []);
-      const cells = Array.from({length:7}, (_,d)=>{
-        const day = hs.slice(d*24,(d+1)*24).filter((h)=>h.hour>=7 && h.hour<=20);
-        const best = day.reduce((b,h)=>(!b||h.rating.stars>b.rating.stars?h:b), null);
-        return best ? best.rating.stars : null;
+  const calendarRows = useMemo(() => {
+    return SPOTS.map((spot) => {
+      const hs = forecasts[spot.id]?.hours ?? [];
+      const cells = days.map((day) => {
+        const dayHours = hs.filter(
+          (h) =>
+            h.time.startsWith(day.key) &&
+            !h.missing &&
+            (h.daylight ?? (h.hour >= 7 && h.hour <= 20))
+        );
+        const best = dayHours.reduce<HourlyForecast | undefined>((acc, item) => {
+          if (!acc) return item;
+          return (score(item) ?? -1) > (score(acc) ?? -1) ? item : acc;
+        }, undefined);
+        return score(best);
       });
       return { spot, cells };
-    }) };
-  }, [bySpot]);
+    });
+  }, [forecasts, days]);
+
+  const onPrimaryText = theme.mode === 'dark' ? '#04141a' : '#ffffff';
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.back}><Text style={[styles.backText,{color:theme.textSecondary}]}>‹ Volver</Text></TouchableOpacity>
-        <Text style={[styles.title,{color:theme.text}]}>Mejores ventanas</Text>
-        <Text style={[styles.sub,{color:theme.textMuted}]}>Franjas de 3 horas en luz (7:00–22:00) para los próximos 7 días.</Text>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Text style={[styles.title, { color: theme.text }]}>Mejores ventanas</Text>
+        <Text style={[styles.sub, { color: theme.textMuted }]}>
+          Mejores franjas de 3 h de luz en los próximos 7 días.
+        </Text>
 
-        <SectionHeader title="Ranking" />
-        {windows.length === 0 ? <Text style={{color:theme.textMuted}}>Cargando previsión…</Text> : windows.map((w, i) => (
-          <TouchableOpacity key={i} style={[styles.row,{backgroundColor:theme.surface,borderColor:theme.line}]} onPress={()=>router.push(`/spot/${w.spot.id}`)}>
-            <View style={{flex:1}}>
-              <Text style={[styles.rowName,{color:theme.text}]}>{w.spot.name}</Text>
-              <Text style={[styles.rowMeta,{color:theme.textMuted}]}>{w.day} · {w.hour} · {fmtH(w.best.surfHeight.min)}-{fmtH(w.best.surfHeight.max)} m · {Math.round(w.best.windSpeed)} km/h</Text>
-            </View>
-            <RatingBadge stars={w.stars} />
-          </TouchableOpacity>
-        ))}
+        {/* Filtros de nota mínima en fila horizontal */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+        >
+          {MIN_FILTERS.map((f) => {
+            const active = minScore === f.min;
+            return (
+              <TouchableOpacity
+                key={f.label}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                  setMinScore(f.min);
+                }}
+                style={[
+                  styles.filterChip,
+                  {
+                    backgroundColor: active ? theme.accent : theme.surface2,
+                    borderColor: active ? theme.accent : theme.line,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: active ? onPrimaryText : theme.textSecondary,
+                    fontSize: 13,
+                    fontWeight: '700',
+                  }}
+                >
+                  {f.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        <SectionHeader title={`Ranking (${windows.length})`} />
+        {windows.length === 0 ? (
+          <View style={[styles.emptyBox, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+            <Text style={{ color: theme.textMuted, fontSize: 13 }}>
+              {loading ? 'Cargando previsión de los spots…' : 'Sin ventanas que cumplan este filtro.'}
+            </Text>
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carousel}
+          >
+            {windows.map((w) => {
+              const rounded = Math.round(w.avgScore);
+              return (
+                <TouchableOpacity
+                  key={w.key}
+                  accessibilityRole="button"
+                  activeOpacity={0.85}
+                  style={[
+                    styles.winCard,
+                    { backgroundColor: theme.surface, borderColor: theme.line },
+                  ]}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    router.push({ pathname: '/spot/[id]', params: { id: w.spot.id } });
+                  }}
+                >
+                  <View style={styles.winTop}>
+                    <View style={{ flex: 1, paddingRight: 6 }}>
+                      <Text style={[styles.winSpot, { color: theme.text }]} numberOfLines={1}>
+                        {w.spot.name}
+                      </Text>
+                      <Text style={[styles.winZone, { color: theme.textMuted }]} numberOfLines={1}>
+                        {w.spot.zoneName || w.spot.zone}
+                      </Text>
+                    </View>
+                    <RatingBadge stars={rounded} showLabel={false} />
+                  </View>
+                  <Text style={[styles.winTime, { color: theme.accent }]}>
+                    {w.dayLabel} · {w.rangeLabel}
+                  </Text>
+                  <Text style={[styles.winMeta, { color: theme.textSecondary }]}>
+                    {decimal(w.best.surfHeight.min)}–{decimal(w.best.surfHeight.max)} m ·{' '}
+                    {Math.round(w.best.windSpeed)} km/h
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        )}
 
         <SectionHeader title="Calendario spot × día" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View>
             <View style={styles.calRow}>
-              <Text style={[styles.calHead,{width:110,color:theme.textMuted}]}>Spot</Text>
-              {calendar.days.map((d,i)=><Text key={i} style={[styles.calHead,{width:44,color:theme.textMuted}]}>{d}</Text>)}
+              <Text style={[styles.calHead, { width: 120, color: theme.textMuted }]}>Spot</Text>
+              {days.map((d) => (
+                <Text
+                  key={d.key}
+                  style={[styles.calHead, { width: 48, textAlign: 'center', color: theme.textMuted }]}
+                  numberOfLines={1}
+                >
+                  {d.label.slice(0, 6)}
+                </Text>
+              ))}
             </View>
-            {calendar.rows.map((r)=> (
-              <View key={r.spot.id} style={styles.calRow}>
-                <Text style={[styles.calSpot,{width:110,color:theme.text}]} numberOfLines={1}>{r.spot.name}</Text>
-                {r.cells.map((v,i)=>(<View key={i} style={[styles.calCell,{backgroundColor:v==null?theme.surface3:getRatingColor(v)}]}><Text style={styles.calCellText}>{v==null?"–":Math.round(v)}</Text></View>))}
-              </View>
+            {calendarRows.map((r) => (
+              <TouchableOpacity
+                key={r.spot.id}
+                accessibilityRole="button"
+                activeOpacity={0.75}
+                style={[styles.calRow, styles.calTouchRow]}
+                onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.spot.id } })}
+              >
+                <Text style={[styles.calSpot, { width: 120, color: theme.text }]} numberOfLines={1}>
+                  {r.spot.name}
+                </Text>
+                {r.cells.map((v, i) => (
+                  <View
+                    key={`${r.spot.id}_${i}`}
+                    style={[
+                      styles.calCell,
+                      { backgroundColor: v == null ? theme.surface3 : getRatingColor(v, theme) },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.calCellText,
+                        { color: v == null ? theme.textMuted : v === 0 ? '#ffffff' : '#06101c' },
+                      ]}
+                    >
+                      {v == null ? '–' : v}
+                    </Text>
+                  </View>
+                ))}
+              </TouchableOpacity>
             ))}
           </View>
         </ScrollView>
       </ScrollView>
+
+      <View style={[styles.bottomBar, { backgroundColor: theme.bg, borderTopColor: theme.line }]}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          style={[styles.bottomBtn, { backgroundColor: theme.surface2, borderColor: theme.line }]}
+        >
+          <Text style={[styles.bottomBtnText, { color: theme.text }]}>Volver</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => router.push('/equipo')}
+          style={[styles.bottomBtn, { backgroundColor: theme.accent, borderColor: theme.accent }]}
+        >
+          <Text style={[styles.bottomBtnText, { color: onPrimaryText }]}>Mi equipo</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe:{flex:1},
-  content:{padding:16,paddingBottom:40},
-  back:{minHeight:44,justifyContent:"center"},
-  backText:{fontSize:16,fontWeight:"700"},
-  title:{fontSize:32,fontWeight:"800",letterSpacing:-0.5},
-  sub:{fontSize:13,marginTop:4,marginBottom:8},
-  row:{flexDirection:"row",alignItems:"center",gap:10,padding:12,borderRadius:14,borderWidth:1,marginBottom:8},
-  rowName:{fontSize:15,fontWeight:"800"},
-  rowMeta:{fontSize:12,marginTop:3},
-  calRow:{flexDirection:"row",alignItems:"center",marginBottom:6},
-  calHead:{fontSize:10,fontWeight:"700",textTransform:"uppercase"},
-  calSpot:{fontSize:12,fontWeight:"700",paddingRight:8},
-  calCell:{width:38,height:30,borderRadius:6,marginHorizontal:3,alignItems:"center",justifyContent:"center"},
-  calCellText:{fontSize:11,fontWeight:"800",color:"#06101c"},
+  safe: { flex: 1 },
+  content: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 },
+  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+  sub: { fontSize: 13, marginTop: 2, marginBottom: 10 },
+  filterRow: { gap: 8, marginBottom: 12 },
+  filterChip: {
+    minHeight: 44,
+    minWidth: 58,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyBox: { padding: 16, borderRadius: 14, borderWidth: 1, marginBottom: 12 },
+  carousel: { gap: 10, paddingBottom: 10 },
+  winCard: {
+    width: 224,
+    minHeight: 96,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    justifyContent: 'space-between',
+  },
+  winTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  winSpot: { fontSize: 15, fontWeight: '800' },
+  winZone: { fontSize: 11, marginTop: 1 },
+  winTime: { fontSize: 13, fontWeight: '700', marginTop: 8, fontVariant: ['tabular-nums'] },
+  winMeta: { fontSize: 12, marginTop: 2, fontVariant: ['tabular-nums'] },
+  calRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
+  calTouchRow: { minHeight: 44 },
+  calHead: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
+  calSpot: { fontSize: 13, fontWeight: '700', paddingRight: 8 },
+  calCell: {
+    width: 42,
+    height: 36,
+    borderRadius: 8,
+    marginHorizontal: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  calCellText: { fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  bottomBar: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+  },
+  bottomBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bottomBtnText: { fontSize: 13, fontWeight: '700' },
 });

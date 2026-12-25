@@ -17,8 +17,8 @@ function tint(hex: string, alpha: number): string {
 }
 
 export const RatingPill: React.FC<RatingPillProps> = ({ rating, showLabel = true, style }) => {
-  useTheme();
-  const color = getRatingColor(rating);
+  const { theme } = useTheme();
+  const color = getRatingColor(rating, theme);
   const label = getRatingLabel(rating);
   if (!showLabel) return <View style={[styles.dotOnly, { backgroundColor: color }, style]} />;
   return (

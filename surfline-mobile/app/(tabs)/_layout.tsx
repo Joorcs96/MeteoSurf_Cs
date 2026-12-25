@@ -1,16 +1,21 @@
 ﻿import { Tabs } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
+import { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme/colors';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
-function TabIcon({ name, color, size }: { name: IoniconName; color: any; size: number }) {
-  return <Ionicons name={name} size={size} color={color} />;
+function TabIcon({ name, color, size }: { name: IoniconName; color: ColorValue; size: number }) {
+  return <Ionicons name={name} size={size} color={color as string} />;
 }
 
 export default function TabsLayout() {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(8, insets.bottom);
+
   return (
     <Tabs
       screenOptions={{
@@ -21,8 +26,8 @@ export default function TabsLayout() {
           backgroundColor: theme.surface,
           borderTopColor: theme.line,
           borderTopWidth: 1,
-          height: 60,
-          paddingBottom: 8,
+          height: 54 + bottomPad,
+          paddingBottom: bottomPad,
           paddingTop: 6,
         },
         tabBarLabelStyle: {
@@ -33,7 +38,7 @@ export default function TabsLayout() {
       }}
       screenListeners={{
         tabPress: () => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         },
       }}
     >

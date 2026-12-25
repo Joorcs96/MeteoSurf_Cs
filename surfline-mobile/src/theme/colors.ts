@@ -99,12 +99,29 @@ export const THEME_LIGHT: AppTheme = {
 };
 
 export const THEME = THEME_DARK;
-export function getRatingColor(score: number | null, theme = THEME) {
-  return score == null ? theme.line : Object.values(theme.ratings)[score] ?? theme.line;
+
+const RATING_LABELS = ['Plato', 'Muy malo', 'Malo', 'Malo-Regular', 'Regular', 'Regular-Bueno', 'Bueno', 'Épico'] as const;
+
+export function getRatingColor(score: number | null | undefined, theme: AppTheme = THEME): string {
+  if (score == null || !Number.isFinite(score)) return theme.line;
+  const idx = Math.max(0, Math.min(7, Math.round(score)));
+  const palette = [
+    theme.ratings.flat,
+    theme.ratings.vpoor,
+    theme.ratings.poor,
+    theme.ratings.poorfair,
+    theme.ratings.fair,
+    theme.ratings.fairgood,
+    theme.ratings.good,
+    theme.ratings.epic,
+  ];
+  return palette[idx] ?? theme.line;
 }
 
-export function getRatingLabel(score: number | null) {
-  return score == null ? 'Sin datos' : ['Plato','Muy malo','Malo','Malo-Regular','Regular','Regular-Bueno','Bueno','Épico'][score] ?? 'Sin datos';
+export function getRatingLabel(score: number | null | undefined): string {
+  if (score == null || !Number.isFinite(score)) return 'Sin datos';
+  const idx = Math.max(0, Math.min(7, Math.round(score)));
+  return RATING_LABELS[idx] ?? 'Sin datos';
 }
 
 const THEME_MODE_KEY = 'meteosurf_theme_mode';

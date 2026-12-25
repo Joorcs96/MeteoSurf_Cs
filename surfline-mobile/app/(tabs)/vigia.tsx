@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+﻿import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,9 +13,10 @@ import { useVigiaStore, VigiaClip } from '../../src/store/useVigiaStore';
 import { SurfCamPlayer } from '../../src/components/video/SurfCamPlayer';
 import { saveClipToGallery, shareClip } from '../../src/services/video/clipExporter';
 import { RatingPill } from '../../src/components/ui/RatingPill';
-import { THEME } from '../../src/theme/colors';
+import { useTheme } from '../../src/theme/colors';
 
 export default function VigiaScreen() {
+  const { theme: THEME } = useTheme();
   const { clips, removeClip, loadClips } = useVigiaStore();
   const [selectedClip, setSelectedClip] = useState<VigiaClip | null>(null);
 
@@ -27,7 +28,7 @@ export default function VigiaScreen() {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const success = await saveClipToGallery(clip.uri);
     if (success) {
-      Alert.alert('Guardado en Fotos', 'El clip de ola está ahora disponible en tu carrete.');
+      Alert.alert('Guardado en Fotos', 'El clip de ola estÃ¡ ahora disponible en tu carrete.');
     } else {
       Alert.alert('Aviso de Permisos', 'No se ha podido guardar el clip. Comprueba los permisos de Fotos en Ajustes.');
     }
@@ -52,14 +53,14 @@ export default function VigiaScreen() {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>VIGÍA</Text>
+          <Text style={styles.title}>VIGÃA</Text>
           <Text style={styles.subtitle}>Clips de olas capturados</Text>
         </View>
 
         {clips.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyTitle}>Sin capturas todavía</Text>
-            <Text style={styles.emptyDesc}>Captura clips desde la pestaña Spots</Text>
+            <Text style={styles.emptyTitle}>Sin capturas todavÃ­a</Text>
+            <Text style={styles.emptyDesc}>Captura clips desde la pestaÃ±a Spots</Text>
           </View>
         ) : (
           <>
@@ -97,7 +98,7 @@ export default function VigiaScreen() {
                     <RatingPill rating={item.stars ?? 3} showLabel={false} />
                   </View>
                   <Text style={styles.clipMeta}>
-                    {new Date(item.capturedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · {item.waveHeight?.toFixed(1) ?? '--'}m
+                    {new Date(item.capturedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} Â· {item.waveHeight?.toFixed(1) ?? '--'}m
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -284,3 +285,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 });
+
+
+

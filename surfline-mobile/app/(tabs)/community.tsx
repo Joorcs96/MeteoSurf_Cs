@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+﻿import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,7 @@ import { RatingPill } from '../../src/components/ui/RatingPill';
 import { SPOTS, Spot } from '../../src/data/spotsData';
 import { useNearestSpots, haversineDistance } from '../../src/services/sensors/useNearestSpots';
 import { getStorage } from '../../src/services/storage/storageAdapter';
-import { THEME, getRatingColor } from '../../src/theme/colors';
+import { useTheme, getRatingColor } from '../../src/theme/colors';
 
 const POSTS_STORAGE_KEY = 'meteosurf_community_posts';
 const AT_BEACH_KM = 0.5;
@@ -49,7 +49,7 @@ const SEED_POSTS: CommunityPost[] = [
     spot: 'Voramar',
     spotId: 'Voramar',
     timeAgo: 'Hace 1 hora',
-    description: 'Pico en el espigón funcionando con marea subiendo.',
+    description: 'Pico en el espigÃ³n funcionando con marea subiendo.',
     rating: 5,
     verifiedAtBeach: true,
   },
@@ -66,7 +66,7 @@ const SEED_POSTS: CommunityPost[] = [
 ];
 
 const RATING_OPTIONS = [
-  { label: 'Épico', value: 5 },
+  { label: 'Ã‰pico', value: 5 },
   { label: 'Bueno', value: 4 },
   { label: 'Regular', value: 3 },
   { label: 'Malo', value: 2 },
@@ -82,6 +82,7 @@ function initials(name: string): string {
 }
 
 export default function CommunityScreen() {
+  const { theme: THEME } = useTheme();
   const { userLocation } = useNearestSpots();
   const [posts, setPosts] = useState<CommunityPost[]>(SEED_POSTS);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -164,7 +165,7 @@ export default function CommunityScreen() {
         </View>
 
         <TouchableOpacity style={styles.newPostBtn} onPress={openComposer} activeOpacity={0.8}>
-          <Text style={styles.newPostBtnText}>Nueva publicación</Text>
+          <Text style={styles.newPostBtnText}>Nueva publicaciÃ³n</Text>
         </TouchableOpacity>
 
         <View style={styles.sectionHead}>
@@ -192,7 +193,7 @@ export default function CommunityScreen() {
               </View>
               <Text style={styles.postDescription}>{post.description}</Text>
               <View style={styles.postBottom}>
-                <Text style={styles.postSpotLabel}>Valoración</Text>
+                <Text style={styles.postSpotLabel}>ValoraciÃ³n</Text>
                 <RatingPill rating={post.rating} showLabel={false} />
               </View>
             </View>
@@ -565,3 +566,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 });
+

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -22,7 +22,7 @@ import {
   saveForecastToCache,
 } from '../../src/services/storage/forecastCache';
 import { RatingPill } from '../../src/components/ui/RatingPill';
-import { THEME } from '../../src/theme/colors';
+import { useTheme } from '../../src/theme/colors';
 
 interface WeekDayForecast {
   offset: number;
@@ -32,6 +32,7 @@ interface WeekDayForecast {
 }
 
 export default function ForecastsScreen() {
+  const { theme: THEME } = useTheme();
   const { selectedSpotId, selectSpot } = useSpotStore();
   const currentSpot: Spot = SPOTS.find((s) => s.id === selectedSpotId) || SPOTS[0];
 
@@ -114,7 +115,7 @@ export default function ForecastsScreen() {
 
   const heroHeightValue = bestHourData ? bestHourData.surfHeight.mid.toFixed(2) : '--';
   const heroPeriodValue = bestHourData ? bestHourData.period.toFixed(1) : '--';
-  const heroSwellValue = bestHourData ? `${Math.round(bestHourData.waveDirection)}°` : '--';
+  const heroSwellValue = bestHourData ? `${Math.round(bestHourData.waveDirection)}Â°` : '--';
   const heroEnergyValue = bestHourData ? bestHourData.energy.powerKwM.toFixed(1) : '--';
 
   const windColorFor = (key?: string): string => {
@@ -141,7 +142,7 @@ export default function ForecastsScreen() {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.loadingBox}>
           <ActivityIndicator size="small" color={THEME.accent} />
-          <Text style={styles.loadingText}>Calculando física de rompiente...</Text>
+          <Text style={styles.loadingText}>Calculando fÃ­sica de rompiente...</Text>
         </View>
       </SafeAreaView>
     );
@@ -174,7 +175,7 @@ export default function ForecastsScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Selector horizontal de 7 días */}
+        {/* Selector horizontal de 7 dÃ­as */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -207,7 +208,7 @@ export default function ForecastsScreen() {
           ))}
         </ScrollView>
 
-        {/* Hero del día seleccionado */}
+        {/* Hero del dÃ­a seleccionado */}
         <View style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View style={styles.heroHeightBox}>
@@ -224,14 +225,14 @@ export default function ForecastsScreen() {
                 <Text style={styles.heroMetaVal}>{`${heroSwellValue}`}</Text>
               </View>
               <View style={styles.heroMetaRow}>
-                <Text style={styles.heroMetaKey}>ENERGÍA</Text>
+                <Text style={styles.heroMetaKey}>ENERGÃA</Text>
                 <Text style={styles.heroMetaVal}>{`${heroEnergyValue} kW/m`}</Text>
               </View>
             </View>
           </View>
         </View>
 
-        {/* Tabla horaria del día seleccionado */}
+        {/* Tabla horaria del dÃ­a seleccionado */}
         <View style={styles.tableCard}>
           <View style={styles.tableHeader}>
             <Text style={[styles.colHeader, { width: 40 }]}>HORA</Text>
@@ -509,3 +510,4 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 });
+

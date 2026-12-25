@@ -1,7 +1,7 @@
-import { Tabs } from 'expo-router';
+﻿import { Tabs } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../../src/theme/colors';
+import { useTheme } from '../../src/theme/colors';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -10,19 +10,20 @@ function TabIcon({ name, color, size }: { name: IoniconName; color: any; size: n
 }
 
 export default function TabsLayout() {
+  const { theme } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: THEME.accent,
-        tabBarInactiveTintColor: THEME.textFaint,
+        tabBarActiveTintColor: theme.accent,
+        tabBarInactiveTintColor: theme.textFaint,
         tabBarStyle: {
-          backgroundColor: THEME.surface,
-          borderTopColor: THEME.line,
+          backgroundColor: theme.surface,
+          borderTopColor: theme.line,
           borderTopWidth: 1,
-          height: 56,
-          paddingBottom: 6,
-          paddingTop: 4,
+          height: 60,
+          paddingBottom: 8,
+          paddingTop: 6,
         },
         tabBarLabelStyle: {
           fontSize: 10,
@@ -39,9 +40,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Spots',
+          title: 'Inicio',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIcon name={focused ? 'water' : 'water-outline'} color={color} size={size} />
+            <TabIcon name={focused ? 'home' : 'home-outline'} color={color} size={size} />
           ),
         }}
       />
@@ -66,9 +67,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="tracking"
         options={{
-          title: 'Sesión',
+          title: 'Diario',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIcon name={focused ? 'pulse' : 'pulse-outline'} color={color} size={size} />
+            <TabIcon name={focused ? 'book' : 'book-outline'} color={color} size={size} />
           ),
         }}
       />

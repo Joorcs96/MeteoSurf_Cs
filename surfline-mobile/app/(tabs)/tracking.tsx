@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -16,9 +16,12 @@ import { useWatchSessionReceiver } from '../../src/services/watch/useWatchSessio
 import { SPOTS, Spot } from '../../src/data/spotsData';
 import { SurfSession, WaveRide } from '../../src/core/surfTracker/sessionTypes';
 import { SurfTrack3DMap } from '../../src/components/map/SurfTrack3DMap';
-import { THEME } from '../../src/theme/colors';
+import { useTheme } from '../../src/theme/colors';
+import { SectionHeader } from '../../src/components/v3/SectionHeader';
+import { SectionHeader } from '../../src/components/v3/SectionHeader';
 
 export default function TrackingScreen() {
+  const { theme: THEME } = useTheme();
   useSurfSessionTracker();
   useWatchSessionReceiver();
 
@@ -94,9 +97,32 @@ export default function TrackingScreen() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>SESIONES DE SURF</Text>
-          <Text style={styles.headerSubtitle}>TELEMETRIA Y APPLE WATCH</Text>
+          <Text style={styles.headerTitle}>Diario de sesiones</Text>
+          <Text style={styles.headerSubtitle}>Telemetría y Apple Watch</Text>
         </View>
+
+        {!isTracking ? (
+          <View style={{ flexDirection:'row', gap:8, marginBottom:16 }}>
+            {(() => {
+              const now = Date.now();
+              const month = pastSessions.filter(s => (now - new Date(s.startTime).getTime()) < 30*86400000);
+              const hours = month.reduce((a,s)=>a + (s.durationSeconds||0),0)/3600;
+              const bySpot = {};
+              for (const s of pastSessions) bySpot[s.spotName] = (bySpot[s.spotName]||0)+1;
+              const top = Object.entries(bySpot).sort((a,b)=>b[1]-a[1])[0]?.[0] || '–';
+              return [
+                {v:String(month.length), l:'SESIONES MES'},
+                {v:hours.toFixed(1).replace('.',','), l:'HORAS'},
+                {v:top, l:'SPOT MÁS SURFEADO'},
+              ].map((it)=>(
+                <View key={it.l} style={{flex:1, backgroundColor: THEME.surface2, borderWidth:1, borderColor:THEME.line, borderRadius:12, padding:10, minHeight:64, justifyContent:'center'}}>
+                  <Text style={{color:THEME.text, fontSize:18, fontWeight:'800'}} numberOfLines={1}>{it.v}</Text>
+                  <Text style={{color:THEME.textMuted, fontSize:9, fontWeight:'700', marginTop:4}}>{it.l}</Text>
+                </View>
+              ));
+            })()}
+          </View>
+        ) : null}
 
         {isTracking && activeSession ? (
           <View style={styles.activeContainer}>
@@ -223,7 +249,7 @@ export default function TrackingScreen() {
             </View>
 
             <View style={styles.statsCard}>
-              <Text style={styles.statsTitle}>TUS ESTADISTICAS PREVIAS</Text>
+              <Text style={styles.statsTitle}>Tus estadísticas</Text>
               <View style={styles.statsRow}>
                 <View style={styles.statItem}>
                   <Text style={styles.statValue}>{prevStats.waves}</Text>
@@ -241,7 +267,7 @@ export default function TrackingScreen() {
             </View>
 
             <View style={styles.historySection}>
-              <Text style={styles.sectionTitle}>HISTORIAL DE SESIONES</Text>
+              <Text style={styles.sectionTitle}>Historial</Text>
               {pastSessions.length === 0 ? (
                 <View style={styles.emptyCard}>
                   <Text style={styles.emptyText}>
@@ -389,7 +415,7 @@ export default function TrackingScreen() {
                           {w.turns.map((t, idx) => (
                             <View key={idx} style={styles.turnBadge}>
                               <Text style={styles.turnBadgeText}>
-                                {t.type.replace('_', ' ').toUpperCase()} ({t.angleDeg}°)
+                                {t.type.replace('_', ' ').toUpperCase()} ({t.angleDeg}Â°)
                               </Text>
                             </View>
                           ))}
@@ -871,3 +897,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
+
+
+
+

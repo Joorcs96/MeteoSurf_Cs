@@ -1,28 +1,34 @@
-import { Tabs } from 'expo-router';
+﻿import { Tabs } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../../src/theme/colors';
+import { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../src/theme/colors';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
-function TabIcon({ name, color, size }: { name: IoniconName; color: any; size: number }) {
-  return <Ionicons name={name} size={size} color={color} />;
+function TabIcon({ name, color, size }: { name: IoniconName; color: ColorValue; size: number }) {
+  return <Ionicons name={name} size={size} color={color as string} />;
 }
 
 export default function TabsLayout() {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(8, insets.bottom);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: THEME.accent,
-        tabBarInactiveTintColor: THEME.textFaint,
+        tabBarActiveTintColor: theme.accent,
+        tabBarInactiveTintColor: theme.textFaint,
         tabBarStyle: {
-          backgroundColor: THEME.surface,
-          borderTopColor: THEME.line,
+          backgroundColor: theme.surface,
+          borderTopColor: theme.line,
           borderTopWidth: 1,
-          height: 56,
-          paddingBottom: 6,
-          paddingTop: 4,
+          height: 54 + bottomPad,
+          paddingBottom: bottomPad,
+          paddingTop: 6,
         },
         tabBarLabelStyle: {
           fontSize: 10,
@@ -32,16 +38,16 @@ export default function TabsLayout() {
       }}
       screenListeners={{
         tabPress: () => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Spots',
+          title: 'Inicio',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIcon name={focused ? 'water' : 'water-outline'} color={color} size={size} />
+            <TabIcon name={focused ? 'home' : 'home-outline'} color={color} size={size} />
           ),
         }}
       />
@@ -66,9 +72,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="tracking"
         options={{
-          title: 'Sesión',
+          title: 'Diario',
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIcon name={focused ? 'pulse' : 'pulse-outline'} color={color} size={size} />
+            <TabIcon name={focused ? 'book' : 'book-outline'} color={color} size={size} />
           ),
         }}
       />

@@ -1,0 +1,41 @@
+{
+  "aviso": "[SIMULADO] Usuarios sintéticos; fricciones basadas en mediciones [VERIFICADO] de 2026-12-25T01:33:02.515Z",
+  "usuarios": 1000,
+  "semanas": 156,
+  "sesiones": 196843,
+  "tareas": 315024,
+  "quejasTotales": 651,
+  "quejasPorMilSesiones": 3.31,
+  "activosAlFinal": 656,
+  "bajasPorMolestia": 0,
+  "porCategoria": {
+    "demasiado scroll": 651
+  },
+  "porDispositivo": {
+    "iphone-se-375": 590,
+    "android-360": 61
+  },
+  "top": [
+    {
+      "tarea": "ahora-otro-spot",
+      "cat": "demasiado scroll",
+      "n": 404,
+      "disp": {
+        "android-360": 61,
+        "iphone-se-375": 343
+      },
+      "detalle": "0.5 pantallas",
+      "porMil": 2.05
+    },
+    {
+      "tarea": "spot-rewind",
+      "cat": "demasiado scroll",
+      "n": 247,
+      "disp": {
+        "iphone-se-375": 247
+      },
+      "detalle": "1.1 pantallas",
+      "porMil": 1.25
+    }
+  ]
+}

@@ -13,7 +13,9 @@ export async function getForecastFromCache(spotId: string): Promise<SpotForecast
   const raw = await storage.get(key);
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as SpotForecastResult;
+    const data = JSON.parse(raw) as SpotForecastResult;
+    return data.spotId === spotId && !data.isOffline && Array.isArray(data.hours)
+      ? { ...data, hours: data.hours.filter(h => h.missing === false) } : null;
   } catch {
     return null;
   }

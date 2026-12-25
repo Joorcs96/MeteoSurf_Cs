@@ -10,12 +10,13 @@
     ],
     "newArchEnabled": true,
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b1220",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0a1628"
+      "backgroundColor": "#0b1220"
     },
     "ios": {
       "supportsTablet": false,
@@ -68,7 +69,7 @@
       "package": "com.jordi.meteosurfcs",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0a1628"
+        "backgroundColor": "#0b1220"
       },
       "blockedPermissions": [
         "android.permission.CAMERA",

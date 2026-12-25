@@ -49,3 +49,12 @@ enderRewinds()).
 - [x] **Prevención de Inventos:** Uso de m(x) => x == null ? '–' : x para evitar variables "undefined", "NaN" o "0" cuando no hay dato.
 - [x] **Unidades y Comas:** Altura en metros con 1 decimal y coma (1,2m), periodo en segundos (9s), viento en km/h (15 km/h).
 
+
+## 8. Funciones añadidas en el Rediseño v3 (25/12/2026)
+- [x] **Mejores ventanas (`#/ventanas`, `js/ventanas.js`):** ranking de franjas de 3 h de luz por nota mínima en los próximos 7 días, filtro por zona y calendario semanal.
+- [x] **Mi equipo (`#/equipo`, `js/equipo.js`):** gestión local de tablas y encaje orientativo por rango de altura y periodo en las próximas 48 h.
+- [x] **Diario de sesiones (`#/diario`, `js/diario.js`):** alta rápida, estadísticas básicas y enlace pre-rellenado al registro en GitHub (`msc_sessions` compatible con `votar.html`).
+- [x] **Ajustes y unidades (`#/ajustes`, `js/ajustes.js`, `js/unidades.js`):** altura (`m`/`ft`), viento (`km/h`/`kn`/`m/s`), temperatura (`°C`/`°F`), tema oscuro/claro, spot por defecto, avisos, histórico y créditos.
+- [x] **Hoja «Más» (`js/mas.js`):** navegación móvil unificada de 5 pestañas sin perder ninguna vista anterior.
+- [x] **Mapa v3:** leyenda de notas 0–7 y hoja de spot con 3 horas clave de la jornada.
+- [x] **App móvil v3 (`surfline-mobile`):** rediseño oscuro por defecto con opción claro, unidades, ventanas, equipo, diario y ajustes (`tsc` 0 errores, APK Android release).

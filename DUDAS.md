@@ -2,6 +2,16 @@
 
 Dudas que no se pueden resolver sin decisión de Jordi. Se aplicó la opción conservadora y se siguió.
 
+## 25/12/2026 · Widgets de pantalla de inicio y multidioma (pospuestos en v3)
+
+En el rediseño v3 se han cubierto todas las vistas web y de la app Expo, pero dos extras de la referencia (4Shor) quedan sin hacer a la espera de decisión de Jordi:
+
+1. **Widgets nativos (iOS WidgetKit / Android AppWidget):** exigen compilación nativa propia (fuera de Expo Go) y cuenta de desarrollador de Apple para iPhone.
+2. **Multidioma (inglés/valenciano):** ahora toda la interfaz está en español con tildes. Traducir implica mantener diccionarios de textos en web y app.
+
+- **(Recomendada)** Mantener solo español y sin widgets hasta probar v3 en uso real.
+- Añadir inglés/valenciano en una rama aparte si se abre a turistas.
+
 ## 24/12/2026 · Los datos "en tiempo real" llegan solo unas 4 veces al día
 
 La tarea de la boya está puesta cada hora, pero GitHub la retrasa: el 24/12 se ejecutó a las 01:11, 06:56, 14:40 y 20:54. La web avisa bien de la antigüedad, pero la corrección con boya (máximo 3 h) casi nunca se aplica.

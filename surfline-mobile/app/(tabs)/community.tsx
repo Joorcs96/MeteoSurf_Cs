@@ -1,22 +1,22 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+﻿import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   Modal,
   TextInput,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { RatingPill } from '../../src/components/ui/RatingPill';
 import { SPOTS, Spot } from '../../src/data/spotsData';
 import { useNearestSpots, haversineDistance } from '../../src/services/sensors/useNearestSpots';
 import { getStorage } from '../../src/services/storage/storageAdapter';
-import { THEME, getRatingColor } from '../../src/theme/colors';
+import { AppTheme, useTheme, getRatingColor } from '../../src/theme/colors';
 
 const POSTS_STORAGE_KEY = 'meteosurf_community_posts';
 const AT_BEACH_KM = 0.5;
@@ -50,7 +50,7 @@ const SEED_POSTS: CommunityPost[] = [
     spotId: 'Voramar',
     timeAgo: 'Hace 1 hora',
     description: 'Pico en el espigón funcionando con marea subiendo.',
-    rating: 5,
+    rating: 6,
     verifiedAtBeach: true,
   },
   {
@@ -65,10 +65,12 @@ const SEED_POSTS: CommunityPost[] = [
   },
 ];
 
+// Escala 0-7 de MeteoSurf Cs
 const RATING_OPTIONS = [
-  { label: 'Épico', value: 5 },
-  { label: 'Bueno', value: 4 },
-  { label: 'Regular', value: 3 },
+  { label: 'Épico', value: 7 },
+  { label: 'Bueno', value: 6 },
+  { label: 'Regular-Bueno', value: 5 },
+  { label: 'Regular', value: 4 },
   { label: 'Malo', value: 2 },
   { label: 'Plato', value: 0 },
 ];
@@ -82,11 +84,13 @@ function initials(name: string): string {
 }
 
 export default function CommunityScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const { userLocation } = useNearestSpots();
   const [posts, setPosts] = useState<CommunityPost[]>(SEED_POSTS);
   const [composerOpen, setComposerOpen] = useState(false);
   const [selectedSpotId, setSelectedSpotId] = useState<string>(SPOTS[0].id);
-  const [rating, setRating] = useState<number>(3);
+  const [rating, setRating] = useState<number>(4);
   const [description, setDescription] = useState('');
 
   useEffect(() => {
@@ -123,7 +127,7 @@ export default function CommunityScreen() {
   const isAtBeach = distanceToSelectedKm !== null && distanceToSelectedKm <= AT_BEACH_KM;
 
   const openComposer = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setComposerOpen(true);
   }, []);
 
@@ -135,10 +139,10 @@ export default function CommunityScreen() {
   const publish = useCallback(() => {
     const clean = description.trim();
     if (!clean) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     const newPost: CommunityPost = {
       id: `post_${Date.now()}`,
-      author: 'Tu',
+      author: 'Tú',
       spot: selectedSpot.name,
       spotId: selectedSpot.id,
       timeAgo: 'Ahora mismo',
@@ -156,16 +160,12 @@ export default function CommunityScreen() {
   }, [description, selectedSpot, rating, isAtBeach, persist]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+      <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={styles.title}>COMUNIDAD</Text>
-          <Text style={styles.subtitle}>Sesiones y avisos de la comunidad</Text>
+          <Text style={styles.title}>Comunidad</Text>
+          <Text style={styles.subtitle}>Sesiones y avisos a pie de playa</Text>
         </View>
-
-        <TouchableOpacity style={styles.newPostBtn} onPress={openComposer} activeOpacity={0.8}>
-          <Text style={styles.newPostBtnText}>Nueva publicación</Text>
-        </TouchableOpacity>
 
         <View style={styles.sectionHead}>
           <Text style={styles.sectionTitle}>Avisos recientes</Text>
@@ -186,19 +186,30 @@ export default function CommunityScreen() {
                 <Text style={styles.postSpot}>{post.spot}</Text>
                 {post.verifiedAtBeach ? (
                   <View style={styles.verifiedPill}>
-                    <Text style={styles.verifiedText}>A PIE DE PLAYA</Text>
+                    <Text style={styles.verifiedText}>A pie de playa</Text>
                   </View>
                 ) : null}
               </View>
               <Text style={styles.postDescription}>{post.description}</Text>
               <View style={styles.postBottom}>
                 <Text style={styles.postSpotLabel}>Valoración</Text>
-                <RatingPill rating={post.rating} showLabel={false} />
+                <RatingPill rating={post.rating} />
               </View>
             </View>
           </View>
         ))}
       </ScrollView>
+
+      <View style={styles.bottomBar}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          style={styles.newPostBtn}
+          onPress={openComposer}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.newPostBtnText}>Nueva publicación</Text>
+        </TouchableOpacity>
+      </View>
 
       <Modal
         visible={composerOpen}
@@ -213,8 +224,8 @@ export default function CommunityScreen() {
           <View style={styles.composer}>
             <View style={styles.composerHeader}>
               <Text style={styles.composerTitle}>Nuevo aviso de olas</Text>
-              <TouchableOpacity onPress={closeComposer} activeOpacity={0.7}>
-                <Text style={styles.composerClose}>CERRAR</Text>
+              <TouchableOpacity accessibilityRole="button" style={styles.composerCloseBtn} onPress={closeComposer} activeOpacity={0.7}>
+                <Text style={styles.composerClose}>Cerrar</Text>
               </TouchableOpacity>
             </View>
 
@@ -225,6 +236,8 @@ export default function CommunityScreen() {
                 return (
                   <TouchableOpacity
                     key={spot.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
                     style={[styles.spotChip, active && styles.spotChipActive]}
                     onPress={() => setSelectedSpotId(spot.id)}
                     activeOpacity={0.8}
@@ -237,46 +250,49 @@ export default function CommunityScreen() {
               })}
             </ScrollView>
 
-            <Text style={styles.fieldLabel}>COMO ESTA ROMPIENDO</Text>
-            <View style={styles.ratingRow}>
+            <Text style={styles.fieldLabel}>CÓMO ESTÁ ROMPIENDO</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ratingRow}>
               {RATING_OPTIONS.map((opt) => {
                 const active = rating === opt.value;
                 return (
                   <TouchableOpacity
                     key={opt.label}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
                     style={[styles.ratingChip, active && styles.ratingChipActive]}
                     onPress={() => setRating(opt.value)}
                     activeOpacity={0.8}
                   >
-                    <View style={[styles.ratingDot, { backgroundColor: getRatingColor(opt.value) }]} />
+                    <View style={[styles.ratingDot, { backgroundColor: getRatingColor(opt.value, theme) }]} />
                     <Text style={[styles.ratingChipText, active && styles.ratingChipTextActive]}>
                       {opt.label}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </ScrollView>
 
             <Text style={styles.fieldLabel}>COMENTARIO</Text>
             <TextInput
               style={styles.input}
               value={description}
               onChangeText={setDescription}
-              placeholder="Cuenta como esta el agua y el viento"
-              placeholderTextColor={THEME.textFaint}
+              placeholder="Cuenta cómo está el agua y el viento"
+              placeholderTextColor={theme.textFaint}
               multiline
               maxLength={180}
             />
 
             <Text style={styles.locationNote}>
               {distanceToSelectedKm === null
-                ? 'Ubicacion no disponible: el aviso se publicara como remoto'
+                ? 'Ubicación no disponible: el aviso se publicará como remoto'
                 : isAtBeach
-                  ? `Verificado a pie de playa (${distanceToSelectedKm.toFixed(2)} km)`
-                  : `A ${distanceToSelectedKm.toFixed(1)} km del spot: aviso remoto`}
+                  ? `Verificado a pie de playa (${distanceToSelectedKm.toFixed(2).replace('.', ',')} km)`
+                  : `A ${distanceToSelectedKm.toFixed(1).replace('.', ',')} km del spot: aviso remoto`}
             </Text>
 
             <TouchableOpacity
+              accessibilityRole="button"
               style={[styles.publishBtn, !description.trim() && styles.publishBtnDisabled]}
               onPress={publish}
               activeOpacity={0.8}
@@ -291,277 +307,122 @@ export default function CommunityScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: THEME.bg,
-  },
-  container: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 80,
-  },
-  header: {
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.line,
-    marginBottom: 16,
-  },
-  title: {
-    color: THEME.brand,
-    fontSize: 20,
-    fontWeight: '900',
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    color: THEME.textMuted,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  newPostBtn: {
-    backgroundColor: THEME.accent,
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  newPostBtnText: {
-    color: THEME.bg,
-    fontWeight: '800',
-    fontSize: 12,
-    letterSpacing: 0.5,
-  },
-  sectionHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: THEME.textMuted,
-    letterSpacing: 1,
-  },
-  sectionCount: {
-    fontSize: 11,
-    color: THEME.textFaint,
-    fontWeight: '600',
-  },
-  postCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.line,
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 8,
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    backgroundColor: THEME.accent,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  avatarText: {
-    color: THEME.bg,
-    fontWeight: '800',
-    fontSize: 13,
-  },
-  postBody: {
-    flex: 1,
-  },
-  postTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 2,
-  },
-  postAuthor: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.text,
-  },
-  postTime: {
-    fontSize: 10,
-    color: THEME.textFaint,
-  },
-  postSpotRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  postSpot: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.accent,
-    marginRight: 8,
-  },
-  verifiedPill: {
-    backgroundColor: 'rgba(11, 214, 116, 0.15)',
-    borderWidth: 1,
-    borderColor: THEME.wind.offshore,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-  },
-  verifiedText: {
-    fontSize: 8,
-    fontWeight: '800',
-    color: THEME.wind.offshore,
-    letterSpacing: 0.5,
-  },
-  postDescription: {
-    fontSize: 12,
-    color: THEME.textSecondary,
-    lineHeight: 17,
-    marginBottom: 8,
-  },
-  postBottom: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  postSpotLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: THEME.textMuted,
-    marginRight: 6,
-  },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
-  },
-  composer: {
-    backgroundColor: THEME.surface2,
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-    borderWidth: 1,
-    borderColor: THEME.line,
-    padding: 18,
-    paddingBottom: 28,
-  },
-  composerHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  composerTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: THEME.text,
-    letterSpacing: 0.3,
-  },
-  composerClose: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.textMuted,
-    letterSpacing: 0.5,
-  },
-  fieldLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: THEME.textFaint,
-    letterSpacing: 0.8,
-    marginBottom: 8,
-    marginTop: 8,
-  },
-  spotRow: {
-    marginBottom: 4,
-  },
-  spotChip: {
-    backgroundColor: THEME.surface3,
-    borderWidth: 1,
-    borderColor: THEME.line,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 8,
-    marginRight: 8,
-  },
-  spotChipActive: {
-    backgroundColor: THEME.accentMuted,
-    borderColor: THEME.accentMuted,
-  },
-  spotChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  spotChipTextActive: {
-    color: THEME.text,
-    fontWeight: '700',
-  },
-  ratingRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  ratingChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: THEME.surface3,
-    borderWidth: 1,
-    borderColor: THEME.line,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 6,
-  },
-  ratingChipActive: {
-    borderColor: THEME.accent,
-  },
-  ratingDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  ratingChipText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  ratingChipTextActive: {
-    color: THEME.text,
-    fontWeight: '700',
-  },
-  input: {
-    backgroundColor: THEME.surface3,
-    borderWidth: 1,
-    borderColor: THEME.line,
-    borderRadius: 8,
-    padding: 12,
-    minHeight: 76,
-    color: THEME.text,
-    fontSize: 13,
-    textAlignVertical: 'top',
-  },
-  locationNote: {
-    fontSize: 10,
-    color: THEME.textFaint,
-    marginTop: 10,
-    marginBottom: 14,
-  },
-  publishBtn: {
-    backgroundColor: THEME.accent,
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  publishBtnDisabled: {
-    opacity: 0.4,
-  },
-  publishBtnText: {
-    color: THEME.bg,
-    fontWeight: '800',
-    fontSize: 13,
-    letterSpacing: 0.5,
-  },
-});
+const createStyles = (THEME: AppTheme) =>
+  StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: THEME.bg },
+    container: { flex: 1 },
+    content: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 },
+    header: { paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: THEME.line, marginBottom: 12 },
+    title: { color: THEME.brand, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+    subtitle: { color: THEME.textMuted, fontSize: 13, marginTop: 2 },
+    bottomBar: { paddingHorizontal: 14, paddingVertical: 8, borderTopWidth: 1, borderTopColor: THEME.line, backgroundColor: THEME.bg },
+    newPostBtn: { minHeight: 46, backgroundColor: THEME.accent, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+    newPostBtnText: { color: THEME.mode === 'dark' ? '#04141a' : '#ffffff', fontWeight: '800', fontSize: 14 },
+    sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+    sectionTitle: { fontSize: 12, fontWeight: '800', color: THEME.textMuted, letterSpacing: 0.8, textTransform: 'uppercase' },
+    sectionCount: { fontSize: 12, color: THEME.textFaint, fontWeight: '600' },
+    postCard: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      backgroundColor: THEME.surface,
+      borderWidth: 1,
+      borderColor: THEME.line,
+      borderRadius: 14,
+      padding: 12,
+      marginBottom: 10,
+    },
+    avatar: {
+      width: 38,
+      height: 38,
+      backgroundColor: THEME.accent,
+      borderRadius: 19,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 12,
+    },
+    avatarText: { color: THEME.mode === 'dark' ? '#04141a' : '#ffffff', fontWeight: '800', fontSize: 13 },
+    postBody: { flex: 1 },
+    postTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 },
+    postAuthor: { fontSize: 14, fontWeight: '700', color: THEME.text },
+    postTime: { fontSize: 11, color: THEME.textFaint },
+    postSpotRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4, flexWrap: 'wrap', gap: 6 },
+    postSpot: { fontSize: 12, fontWeight: '700', color: THEME.accent },
+    verifiedPill: {
+      backgroundColor: THEME.accentMuted,
+      borderWidth: 1,
+      borderColor: THEME.wind.offshore,
+      borderRadius: 6,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    verifiedText: { fontSize: 10, fontWeight: '700', color: THEME.wind.offshore },
+    postDescription: { fontSize: 13, color: THEME.textSecondary, lineHeight: 18, marginBottom: 8 },
+    postBottom: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    postSpotLabel: { fontSize: 11, fontWeight: '700', color: THEME.textMuted },
+    modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.55)' },
+    composer: {
+      backgroundColor: THEME.surface2,
+      borderTopLeftRadius: 18,
+      borderTopRightRadius: 18,
+      borderWidth: 1,
+      borderColor: THEME.line,
+      padding: 18,
+      paddingBottom: 28,
+    },
+    composerHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+    composerTitle: { fontSize: 18, fontWeight: '800', color: THEME.text },
+    composerCloseBtn: { minHeight: 44, minWidth: 56, alignItems: 'flex-end', justifyContent: 'center' },
+    composerClose: { fontSize: 13, fontWeight: '700', color: THEME.accent },
+    fieldLabel: { fontSize: 10, fontWeight: '800', color: THEME.textFaint, letterSpacing: 0.8, marginBottom: 6, marginTop: 8 },
+    spotRow: { marginBottom: 4 },
+    spotChip: {
+      minHeight: 44,
+      backgroundColor: THEME.surface3,
+      borderWidth: 1,
+      borderColor: THEME.line,
+      paddingHorizontal: 12,
+      borderRadius: 999,
+      marginRight: 8,
+      justifyContent: 'center',
+    },
+    spotChipActive: { backgroundColor: THEME.accentMuted, borderColor: THEME.accent },
+    spotChipText: { fontSize: 12, fontWeight: '600', color: THEME.textSecondary },
+    spotChipTextActive: { color: THEME.accent, fontWeight: '700' },
+    ratingRow: { gap: 8, paddingVertical: 2 },
+    ratingChip: {
+      minHeight: 44,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: THEME.surface3,
+      borderWidth: 1,
+      borderColor: THEME.line,
+      paddingHorizontal: 12,
+      borderRadius: 999,
+    },
+    ratingChipActive: { borderColor: THEME.accent, backgroundColor: THEME.accentMuted },
+    ratingDot: { width: 8, height: 8, borderRadius: 4 },
+    ratingChipText: { fontSize: 12, fontWeight: '600', color: THEME.textSecondary },
+    ratingChipTextActive: { color: THEME.text, fontWeight: '700' },
+    input: {
+      backgroundColor: THEME.surface3,
+      borderWidth: 1,
+      borderColor: THEME.line,
+      borderRadius: 12,
+      padding: 12,
+      minHeight: 76,
+      color: THEME.text,
+      fontSize: 14,
+      textAlignVertical: 'top',
+    },
+    locationNote: { fontSize: 11, color: THEME.textFaint, marginTop: 10, marginBottom: 14 },
+    publishBtn: {
+      minHeight: 46,
+      backgroundColor: THEME.accent,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    publishBtnDisabled: { opacity: 0.45 },
+    publishBtnText: { color: THEME.mode === 'dark' ? '#04141a' : '#ffffff', fontWeight: '800', fontSize: 14 },
+  });

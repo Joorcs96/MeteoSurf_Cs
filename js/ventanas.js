@@ -1,7 +1,7 @@
 // ventanas.js — Vista "Mejores ventanas": ranking de franjas de 3 h y calendario.
 import { SPOTS, ZONES } from './spots.js';
 import { RATINGS } from './forecast.js';
-import { fmtAltura, fmtViento } from './unidades.js';
+import { fmtAltura, fmtViento, unidadAltura } from './unidades.js';
 import { getEquipo, encajeTabla, ORDEN_ENCAJE } from './equipo.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -129,7 +129,7 @@ function tarjetaVentana(w, i, tabla) {
       <span class="name"><strong>${esc(w.spotName)}</strong><small>${esc(w.zoneName)}</small></span>
     </div>
     <div class="body">
-      <div class="v3-ventana-datos"><span><b class="num">${fmtAltura(w.surfMid)} m</b> ola</span><span><b class="num">${fmtViento(w.windSpeed)}</b> ${esc(w.windLabel || '')}</span></div>
+      <div class="v3-ventana-datos"><span><b class="num">${fmtAltura(w.surfMid)} ${unidadAltura()}</b> ola</span><span><b class="num">${fmtViento(w.windSpeed)}</b> ${esc(w.windLabel || '')}</span></div>
       ${encTxt}
     </div>
   </a>`;

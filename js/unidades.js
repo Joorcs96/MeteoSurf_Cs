@@ -22,6 +22,8 @@ export function getUnidades() {
   };
 }
 
+export const unidadAltura = () => getUnidades().altura;
+
 // Devuelve true si el usuario guardó alguna preferencia (aunque sea la de por defecto).
 export function hayPreferenciaUnidades() {
   return leer() != null;

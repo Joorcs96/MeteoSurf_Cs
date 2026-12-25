@@ -1,6 +1,7 @@
 // v3-ui.js — Funciones puras que devuelven HTML para el rediseño v3.
 // Sin acceso al DOM: se pueden importar y probar en Node.
 import { RATINGS, compass, nowIndex } from './forecast.js';
+import { getUnidades, hayPreferenciaUnidades, fmtAltura, fmtRango, fmtViento, fmtTemp } from './unidades.js';
 
 export const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -14,15 +15,19 @@ const finiteNum = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 
+const uAlt = () => (getUnidades().altura === 'ft' ? 'ft' : 'm');
+
 const fmt1 = (v) => {
   const n = finiteNum(v);
-  return n == null ? NA : n.toFixed(1).replace('.', ',');
+  if (n == null) return NA;
+  return hayPreferenciaUnidades() ? fmtAltura(n, 1) : n.toFixed(1).replace('.', ',');
 };
 
 export const fmtRange = (surf) => {
   const a = finiteNum(surf?.min);
   const b = finiteNum(surf?.max);
   if (a == null || b == null) return NA;
+  if (hayPreferenciaUnidades()) return fmtRango(a, b);
   const lo = Math.max(0, Math.round(a * 10) / 10);
   const hi = Math.round(b * 10) / 10;
   if (hi < 0.2) return '0,0–0,2';
@@ -122,7 +127,7 @@ export function spotCard(spot, f, { distKm } = {}) {
   const dist = distN == null ? '' : `<span class="dist">${distN < 1 ? `${Math.max(0, Math.round(distN * 1000))} m` : `${distN.toFixed(distN < 10 ? 1 : 0).replace('.', ',')} km`}</span>`;
   const name = spot.name || 'Spot';
   const zona = spot.zoneName || '';
-  return `<a class="v3-spotcard ${ratingCls(r)}" href="#/spot/${encodeURIComponent(spot.id ?? '')}" aria-label="${escHtml(name)}: ${r == null ? 'sin datos' : escHtml(`${fmtRange(h?.surf)} metros, ${ratingLabel(r)}`)}">
+  return `<a class="v3-spotcard ${ratingCls(r)}" href="#/spot/${encodeURIComponent(spot.id ?? '')}" aria-label="${escHtml(name)}: ${r == null ? 'sin datos' : escHtml(`${fmtRange(h?.surf)} ${uAlt() === 'ft' ? 'pies' : 'metros'}, ${ratingLabel(r)}`)}">
     <div class="ph">
       ${img ? `<img src="${escHtml(img)}" alt="" loading="lazy" decoding="async">` : ''}
       ${dist}
@@ -189,10 +194,10 @@ export function bars24(hours, selIdx = -1) {
 // Qué explica la nota de una hora concreta.
 export function driversGrid(hour) {
   const h = hour && typeof hour === 'object' ? hour : null;
-  const surfTxt = h && fmtRange(h.surf) !== NA ? `${fmtRange(h.surf)} m` : NA;
+  const surfTxt = h && fmtRange(h.surf) !== NA ? `${fmtRange(h.surf)} ${uAlt()}` : NA;
 
   const wN = finiteNum(h?.windSpeed);
-  const windTxt = wN == null ? NA : `${Math.round(wN)} km/h`;
+  const windTxt = wN == null ? NA : (hayPreferenciaUnidades() ? fmtViento(wN) : `${Math.round(wN)} km/h`);
   const windLabel = h?.wind?.label || h?.wind?.txt || '';
   const windDirTxt = h?.windDirTxt || (h?.windDir != null && finiteNum(h.windDir) != null ? compass(h.windDir) : '');
   const windNote = [windLabel, windDirTxt].filter(Boolean).join(' · ');
@@ -206,13 +211,13 @@ export function driversGrid(hour) {
   const periodTxt = periodN == null ? NA : `${Math.round(periodN)} s`;
 
   const sstN = finiteNum(h?.sst);
-  const aguaTxt = sstN == null ? NA : `${Math.round(sstN)} °C`;
+  const aguaTxt = sstN == null ? NA : (hayPreferenciaUnidades() ? fmtTemp(sstN) : `${Math.round(sstN)} °C`);
 
   let swellTxt = NA;
   if (sw && finiteNum(sw.h) != null) {
     const dir = sw.dir != null && finiteNum(sw.dir) != null ? ` · ${compass(sw.dir)}` : '';
     const t = swT != null ? ` · ${Math.round(swT)} s` : '';
-    swellTxt = `${fmt1(sw.h)} m${t}${dir}`;
+    swellTxt = `${fmt1(sw.h)} ${uAlt()}${t}${dir}`;
   }
 
   const item = (label, value, note = '') =>
@@ -271,10 +276,10 @@ export function faqSpot(spot, f) {
   if (shown) {
     const r = ratingInt(shown.rating);
     const parts = [];
-    if (fmtRange(shown.surf) !== NA) parts.push(`${fmtRange(shown.surf)} m`);
+    if (fmtRange(shown.surf) !== NA) parts.push(`${fmtRange(shown.surf)} ${uAlt()}`);
     if (r != null) parts.push(ratingLabel(r));
     const wN = finiteNum(shown.windSpeed);
-    if (wN != null) parts.push(`viento ${Math.round(wN)} km/h${shown.wind?.label ? ` (${shown.wind.label})` : ''}`);
+    if (wN != null) parts.push(`viento ${hayPreferenciaUnidades() ? fmtViento(wN) : `${Math.round(wN)} km/h`}${shown.wind?.label ? ` (${shown.wind.label})` : ''}`);
     como = parts.length ? parts.join(' · ') : 'Sin dato';
   }
 
@@ -285,13 +290,13 @@ export function faqSpot(spot, f) {
     const hh = finiteNum(best.hour);
     const hora = hh == null ? '' : ` a las ${String(Math.round(hh)).padStart(2, '0')}:00`;
     const partes = [];
-    if (fmtRange(best.surf) !== NA) partes.push(`${fmtRange(best.surf)} m`);
+    if (fmtRange(best.surf) !== NA) partes.push(`${fmtRange(best.surf)} ${uAlt()}`);
     if (r != null) partes.push(ratingLabel(r));
     mejor = partes.length ? `La mejor hora de hoy es${hora || ' la del pico'}, con ${partes.join(' · ')}.` : 'Sin dato';
   } else mejor = 'Sin dato';
 
   const sstN = finiteNum(shown?.sst);
-  const traje = sstN == null ? 'Sin dato de temperatura del agua.' : `${Math.round(sstN)} °C de agua: ${wetsuit(sstN)}.`;
+  const traje = sstN == null ? 'Sin dato de temperatura del agua.' : `${hayPreferenciaUnidades() ? fmtTemp(sstN) : `${Math.round(sstN)} °C`} de agua: ${wetsuit(sstN)}.`;
 
   const mar = [s.bestSwell ? `mar ${s.bestSwell}` : 'mar sin dato', s.bestWind ? `viento ${s.bestWind}` : 'viento sin dato', s.bestTide ? `mejor marea ${s.bestTide}` : 'marea sin dato'];
   const funciona = `Funciona con ${mar.join(', ')}.`;

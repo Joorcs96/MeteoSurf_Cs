@@ -1,7 +1,7 @@
 // equipo.js — Vista "Mi equipo": tablas del usuario y encaje orientativo con la ola.
 import { SPOTS } from './spots.js';
 import { nowIndex } from './forecast.js';
-import { fmtAltura } from './unidades.js';
+import { fmtAltura, unidadAltura } from './unidades.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KEY = 'msc_equipo';
@@ -107,7 +107,7 @@ function bloqueRecomendacion(fc, spotId, equipo) {
     <div class="v3-eyebrow">Próximas 48 h · Orientativo</div>
     <div class="v3-equipo-rec-main">
       <div><span class="v3-encaje v3-encaje-${top.nivel}">${nivelTxt}</span><strong>${esc(top.nombre)}</strong></div>
-      <div class="v3-equipo-medidas"><span>Ola media <b class="num">${fmtAltura(res.olaMedia)} m</b></span><span>Máx. <b class="num">${fmtAltura(res.olaMax)} m</b></span><span>Periodo <b class="num">${res.periodoMedio != null ? Math.round(res.periodoMedio) + ' s' : '–'}</b></span></div>
+      <div class="v3-equipo-medidas"><span>Ola media <b class="num">${fmtAltura(res.olaMedia)} ${unidadAltura()}</b></span><span>Máx. <b class="num">${fmtAltura(res.olaMax)} ${unidadAltura()}</b></span><span>Periodo <b class="num">${res.periodoMedio != null ? Math.round(res.periodoMedio) + ' s' : '–'}</b></span></div>
     </div>
     <p class="v3-equipo-motivo">${esc(top.motivo)}.</p>
     ${otras.length ? `<ul class="v3-equipo-otras">${otras.map((o) => `<li><span class="v3-encaje v3-encaje-${o.nivel}">${{ ideal: 'Ideal', vale: 'Vale', justa: 'Justa', no: 'No' }[o.nivel]}</span> ${esc(o.nombre)}</li>`).join('')}</ul>` : ''}

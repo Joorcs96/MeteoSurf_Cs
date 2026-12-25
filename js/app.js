@@ -8,7 +8,7 @@ import { iniciarCapas, motorLeaflet } from './mapa-capas.js';
 import { puntosSector, puntoEnRumbo, LARGO_FLECHA } from './orientaciones-mapa.js';
 import { createJornadaView } from './jornada.js';
 import { initNotificaciones } from './notificaciones.js';
-import { fmtAltura, fmtRango, fmtViento, fmtTemp, hayPreferenciaUnidades } from './unidades.js';
+import { fmtAltura, fmtRango, fmtViento, fmtTemp, hayPreferenciaUnidades, unidadAltura } from './unidades.js';
 import { wetsuit, fmtRange, badge as v3Badge, spotCard as v3SpotCard, statsBlock as v3StatsBlock, dayTabs as v3DayTabs, bars24 as v3Bars24, driversGrid as v3DriversGrid, factsList as v3FactsList, faqSpot as v3FaqSpot } from './v3-ui.js';
 // Onboarding para principiantes: solo se abre desde la ayuda voluntaria
 function showOnboarding() {
@@ -110,6 +110,7 @@ function sortSpots(list, mode, fc, pos) {
 }
 
 // ---------- Formato ----------
+const uAlt = () => unidadAltura();
 const m = (x) => (x == null || isNaN(x) ? '–' : (typeof hayPreferenciaUnidades === 'function' && hayPreferenciaUnidades()) ? fmtAltura(x) : x.toFixed(1));
 const range = (s) => {
   if (!s || s.min == null || s.max == null || isNaN(s.min) || isNaN(s.max)) return '–';
@@ -354,7 +355,7 @@ function getSpotNowData(spot, fc) {
 // ---------- Portada v3: Ahora ----------
 function v3Rng(s) {
   const value = fmtRange(s);
-  return value === 'Sin dato' ? value : value + ' m';
+  return value === 'Sin dato' ? value : value + ' ' + uAlt();
 }
 
 function nowRefPos() {
@@ -373,9 +374,17 @@ function heroStatsItems(d, hours, idx) {
       tideNote = diff > 0.005 ? 'subiendo' : diff < -0.005 ? 'bajando' : 'estable';
     }
   }
+  let windVal = 'Sin dato';
+  let windUnit = '';
+  if (h && h.windSpeed != null && !isNaN(h.windSpeed)) {
+    const wTxt = kmh(h.windSpeed);
+    const sp = wTxt.indexOf(' ');
+    windVal = sp > 0 ? wTxt.slice(0, sp) : wTxt;
+    windUnit = sp > 0 ? wTxt.slice(sp + 1) : '';
+  }
   return [
-    { label: 'OLA', value: fmtRange(h?.surf), unit: fmtRange(h?.surf) !== 'Sin dato' ? 'm' : '', note: h?.surf?.mid != null ? surfWords(h.surf.mid) : '' },
-    { label: 'VIENTO', value: h && h.windSpeed != null && !isNaN(h.windSpeed) ? String(Math.round(h.windSpeed)) : 'Sin dato', unit: h && h.windSpeed != null && !isNaN(h.windSpeed) ? 'km/h' : '', note: h ? [d.windType, d.windDir].filter(Boolean).join(' · ') : '' },
+    { label: 'OLA', value: fmtRange(h?.surf), unit: fmtRange(h?.surf) !== 'Sin dato' ? uAlt() : '', note: h?.surf?.mid != null ? surfWords(h.surf.mid) : '' },
+    { label: 'VIENTO', value: windVal, unit: windUnit, note: h ? [d.windType, d.windDir].filter(Boolean).join(' · ') : '' },
     { label: 'MAREA', value: tideVal, unit: tideVal === 'Sin dato' ? '' : 'm', note: tideNote }
   ];
 }
@@ -386,7 +395,7 @@ function heroExtraHtml(h) {
   const period = sw?.t ? Math.round(sw.t) : (h?.period ? Math.round(h.period) : null);
   const swellDir = sw?.dir != null ? compass(sw.dir) : '';
   return `<div class="v3-hero-extra">
-    <span><span class="v3-eyebrow">AGUA</span> <b>${sst != null ? `${Math.round(sst)} °C` : 'Sin dato'}</b></span>
+    <span><span class="v3-eyebrow">AGUA</span> <b>${sst != null ? (hayPreferenciaUnidades() ? fmtTemp(sst) : `${Math.round(sst)} °C`) : 'Sin dato'}</b></span>
     <span><span class="v3-eyebrow">PERIODO</span> <b>${period ? `${period} s` : 'Sin dato'}</b>${swellDir ? ` · ${esc(swellDir)}` : ''}</span>
   </div>`;
 }
@@ -815,7 +824,7 @@ function renderCalendario() {
                 }
                 const r = best?.rating;
                 const cls = ratingCls(r);
-                const height = best?.surf?.mid != null ? `${best.surf.mid.toFixed(1)} m` : (range(best?.surf) !== '–' ? `${range(best.surf)} m` : '–');
+                const height = best?.surf?.mid != null ? `${m(best.surf.mid)} ${uAlt()}` : (range(best?.surf) !== '–' ? `${range(best.surf)} ${uAlt()}` : '–');
                 const hora = best ? `${best.hour}:00` : '–';
                 const label = ratingLabel(r);
                 return `<td class="cal-cell ${cls}">
@@ -887,13 +896,13 @@ function favoriteComparison(spots) {
     return `<article class="card fav-row">
       <a class="fav-row-head" href="#/spot/${encodeURIComponent(s.id)}"><strong>${esc(s.name)}</strong><span>${esc(s.zoneName)}</span></a>
       ${h ? `<div class="fav-now" aria-label="Condiciones actuales">
-        <div><span>Altura</span><b class="num">${range(h.surf)} m</b></div>
+        <div><span>Altura</span><b class="num">${range(h.surf)} ${uAlt()}</b></div>
         <div><span>Periodo</span><b class="num">${h.wavePeriod ? Math.round(h.wavePeriod) + ' s' : '–'}</b></div>
         <div><span>Dirección</span><b>${sw ? `${dirArrow(sw.dir)} ${compass(sw.dir)}` : '–'}</b></div>
         <div><span>Viento</span><b>${h.windSpeed != null && !isNaN(h.windSpeed) ? Math.round(h.windSpeed) + ' km/h' : '–'} <em class="wind-tag wind-${h.wind?.key ?? 'na'}">${esc(h.wind?.label ?? '–')}</em></b></div>
         <div><span>Calidad</span><b class="rating-pill ${ratingCls(h.rating)}">${ratingLabel(h.rating)}</b></div>
       </div>
-      <div class="fav-best"><span>Mejor franja de hoy</span><strong>${win ? `${String(win.from).padStart(2, '0')}:00–${String(win.to).padStart(2, '0')}:00 · ${range(win.best.surf)} m · ${esc(win.best.wind.label.toLowerCase())}` : 'Sin datos'}</strong></div>` : '<div class="fav-loading">Cargando previsión…</div>'}
+      <div class="fav-best"><span>Mejor franja de hoy</span><strong>${win ? `${String(win.from).padStart(2, '0')}:00–${String(win.to).padStart(2, '0')}:00 · ${range(win.best.surf)} ${uAlt()} · ${esc(win.best.wind.label.toLowerCase())}` : 'Sin datos'}</strong></div>` : '<div class="fav-loading">Cargando previsión…</div>'}
     </article>`;
   }).join('')}</div>`;
 }
@@ -912,7 +921,7 @@ function reportBox(ai, spots, fullHtml) {
     const di = f0.days.findIndex((d) => d.date === w.date);
     const names = [...new Set(same.filter((x) => x.date === w.date && x.from === w.from).map((x) => SPOTS.find((s) => s.id === x.spotId)?.name))];
     const where = spots.length > 1 ? `${names.slice(0, 2).join(', ')}${names.length > 2 ? ` y ${names.length - 2} más` : ''} · ` : '';
-    head = `<b>Mejor ventana: ${dayName(w.date, di)} ${w.from}–${w.to} h</b><span>${esc(where)}${range({ min: w.surfMin, max: w.surfMax })} m · ${esc(w.windLabel.toLowerCase())}</span>`;
+    head = `<b>Mejor ventana: ${dayName(w.date, di)} ${w.from}–${w.to} h</b><span>${esc(where)}${range({ min: w.surfMin, max: w.surfMax })} ${uAlt()} · ${esc(w.windLabel.toLowerCase())}</span>`;
     pill = `<span class="rating-pill ${ratingCls(top)}">${ratingLabel(top)}</span>`;
   }
   return `<details class="card report-box"><summary><div class="rh">${head}</div>${pill}<svg class="icon chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -1006,17 +1015,17 @@ function spotCard(s) {
   const sw = h?.swells[0];
   const foto = s.photo?.thumb ? miniatura(s.photo.thumb, 500) : '';
   return `<div class="spot-card2 ${h ? ratingCls(h.rating) : ''}">
-    <a class="sc-link" href="#/spot/${encodeURIComponent(s.id)}" aria-label="${esc(s.name)}: ${h ? range(h.surf) + ' m, ' + ratingLabel(h.rating) : 'sin previsión'}">
+    <a class="sc-link" href="#/spot/${encodeURIComponent(s.id)}" aria-label="${esc(s.name)}: ${h ? range(h.surf) + ' ' + uAlt() + ', ' + ratingLabel(h.rating) : 'sin previsión'}">
       ${foto ? `<img class="sc-img" src="${esc(foto)}" alt="Playa y rompiente de ${esc(s.name)}, ${esc(s.zoneName)}" loading="lazy" decoding="async">` : ''}
       <span class="sc-shade"></span>
       ${cam ? `<span class="sc-cam" title="Cámara en directo">${ICON.cam} Directo</span>` : ''}
       <span class="sc-info">
         <span class="sc-name">${esc(s.name)}</span>
         <span class="sc-zone">${esc(s.zoneName)}</span>
-        ${h ? `<span class="sc-meta">${m(sw?.h)} m · ${sw?.t ? Math.round(sw.t) + ' s' : '–'} ${compass(sw?.dir)} · ${h.windSpeed != null && !isNaN(h.windSpeed) ? Math.round(h.windSpeed) + ' km/h' : '–'} ${esc(h.wind?.label ?? '')}</span>` : ''}
+        ${h ? `<span class="sc-meta">${m(sw?.h)} ${uAlt()} · ${sw?.t ? Math.round(sw.t) + ' s' : '–'} ${compass(sw?.dir)} · ${h.windSpeed != null && !isNaN(h.windSpeed) ? kmh(h.windSpeed) : '–'} ${esc(h.wind?.label ?? '')}</span>` : ''}
       </span>
       <span class="sc-cond">
-        ${h ? `<span class="sc-h num">${range(h.surf)}<small> m</small></span><span class="rating-pill ${ratingCls(h.rating)}">${ratingLabel(h.rating)}</span>` : '<span class="sc-meta">Sin previsión</span>'}
+        ${h ? `<span class="sc-h num">${range(h.surf)}<small> ${uAlt()}</small></span><span class="rating-pill ${ratingCls(h.rating)}">${ratingLabel(h.rating)}</span>` : '<span class="sc-meta">Sin previsión</span>'}
       </span>
     </a>
     <button class="fav-btn fav sc-fav ${favs.has(s.id) ? 'on' : ''}" data-fav="${esc(s.id)}" aria-label="Favorito">${ICON.star}</button>
@@ -1144,7 +1153,7 @@ function bindClips(spot, camEl, showCam) {
     $('#live-cam').hidden = false; record.hidden = true; $('#cam-ext-btn')?.remove();
     const info = $('#clip-info'), p = clip.prevision || {};
     info.hidden = false;
-    info.innerHTML = `<b>Rewind · ${esc(new Date(clip.hora).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</b><p>${esc(clip.camaraNombre || clip.camaraCorta || '')}</p><p>Previsión de ese momento: ${m(p.altura)} m · ${rnd(p.periodo)} s · ${esc(p.direccionTxt || 'Sin dirección')} · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')} · rachas ${kmh(p.vientoRacha)}</p><a href="${esc(clip.url)}" target="_blank" rel="noopener" download>Descargar</a>`;
+    info.innerHTML = `<b>Rewind · ${esc(new Date(clip.hora).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</b><p>${esc(clip.camaraNombre || clip.camaraCorta || '')}</p><p>Previsión de ese momento: ${m(p.altura)} ${uAlt()} · ${rnd(p.periodo)} s · ${esc(p.direccionTxt || 'Sin dirección')} · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')} · rachas ${kmh(p.vientoRacha)}</p><a href="${esc(clip.url)}" target="_blank" rel="noopener" download>Descargar</a>`;
   }));
   view.querySelectorAll('[data-similar-id]').forEach((b) => b.addEventListener('click', () => {
     const clipId = b.dataset.similarId;
@@ -1162,7 +1171,7 @@ function bindClips(spot, camEl, showCam) {
     $('#live-cam').hidden = false; record.hidden = true; $('#cam-ext-btn')?.remove();
     const info = $('#clip-info'), p = clip.prevision || {};
     info.hidden = false;
-    info.innerHTML = `<b>Rewind histórico similar · ${esc(new Date(clip.hora).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</b><p>${esc(clip.camaraNombre || clip.camaraCorta || '')}</p><p>Condiciones de ese día: ${m(p.altura)} m · ${rnd(p.periodo)} s · ${esc(p.direccionTxt || 'Sin dirección')} · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')}</p><a href="${esc(clip.url)}" target="_blank" rel="noopener" download>Descargar</a>`;
+    info.innerHTML = `<b>Rewind histórico similar · ${esc(new Date(clip.hora).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</b><p>${esc(clip.camaraNombre || clip.camaraCorta || '')}</p><p>Condiciones de ese día: ${m(p.altura)} ${uAlt()} · ${rnd(p.periodo)} s · ${esc(p.direccionTxt || 'Sin dirección')} · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')}</p><a href="${esc(clip.url)}" target="_blank" rel="noopener" download>Descargar</a>`;
   }));
   const btnSurfeado = $('#btn-surfeado-hoy');
   const btnPlano = $('#btn-mar-plano');
@@ -1379,7 +1388,7 @@ function renderSimilarConditions(spot, h) {
     return `
       <div class="similar-conditions-card">
         <div class="similar-head">${ICON.search} Comparador de condiciones históricas</div>
-        <p style="margin:0;font-size:12px;color:var(--text-2)">No hay ningún clip grabado${cuando} con condiciones como las de ahora (${m(h.surf?.mid ?? h.surfMin)} m · ${kmh(h.windSpeed)} de viento). El archivo se va rellenando los días de baño.</p>
+        <p style="margin:0;font-size:12px;color:var(--text-2)">No hay ningún clip grabado${cuando} con condiciones como las de ahora (${m(h.surf?.mid ?? h.surfMin)} ${uAlt()} · ${kmh(h.windSpeed)} de viento). El archivo se va rellenando los días de baño.</p>
       </div>`;
   }
   const items = matches.slice(0, 2).map((item, idx) => {
@@ -1392,7 +1401,7 @@ function renderSimilarConditions(spot, h) {
         <div class="similar-meta">
           <span class="similar-badge ${idx === 0 ? 'best' : ''}">${idx === 0 ? 'Mayor similitud' : 'Parecido'}</span>
           <b>${esc(dStr)} ${esc(hStr)}</b>
-          <span>${m(p.altura)} m · ${rnd(p.periodo)} s · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')}</span>
+          <span>${m(p.altura)} ${uAlt()} · ${rnd(p.periodo)} s · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')}</span>
           ${badgeEvidencia(c)}
         </div>
         <button class="similar-play-btn" data-similar-id="${esc(c.id)}">${ICON.rewind} Ver cómo rompía</button>
@@ -1409,7 +1418,7 @@ function renderForecastRewind(spot, day) {
   const best = day?.best || day?.hours?.reduce((a, h) => !a || h.rating > a.rating ? h : a, null);
   if (!best) return '';
   const matches = findSimilarConditions(spot, best).slice(0, 2);
-  const target = `${range(best.surf)} m · ${best.swells?.[0]?.t ? Math.round(best.swells[0].t) + ' s' : '–'} · viento ${kmh(best.windSpeed)}`;
+  const target = `${range(best.surf)} ${uAlt()} · ${best.swells?.[0]?.t ? Math.round(best.swells[0].t) + ' s' : '–'} · viento ${kmh(best.windSpeed)}`;
   if (!matches.length) return `<div class="forecast-rewind"><b>Rewind para este día</b><span>Previsión: ${target}. Aún no hay vídeo de este spot con unas condiciones suficientemente parecidas.</span></div>`;
   return `<div class="forecast-rewind"><b>Rewind para este día</b><span>Previsión: ${target}. Así rompió un día parecido:</span><div class="forecast-rewind-items">${matches.map(({ clip }) => `<button data-forecast-clip="${esc(clip.id)}">${new Date(clip.hora).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short' })} · ${clipTime(new Date(clip.hora))} · ver vídeo</button>`).join('')}</div></div>`;
 }
@@ -1423,7 +1432,7 @@ function renderSessionEvidence(spot, h) {
         <span class="evidence-sub">¿Has entrado al agua hoy en este spot? Tu confirmación ayuda a calibrar días de olas pequeñas sin alterar la previsión de golpe.</span>
       </div>
       <div class="evidence-actions">
-        <button id="btn-surfeado-hoy" class="btn-evidence">${ICON.wave} He surfeado hoy (${m(currentSurf)} m)</button>
+        <button id="btn-surfeado-hoy" class="btn-evidence">${ICON.wave} He surfeado hoy (${m(currentSurf)} ${uAlt()})</button>
         <button id="btn-mar-plano" class="btn-evidence">Mar plano / Inviable</button>
       </div>
       <div id="evidence-status" class="evidence-status" role="status"></div>
@@ -1441,11 +1450,11 @@ function spotDaySummary(f, dayIdx, selIdx) {
   const winTxt = window ? hour(window.from) + '–' + hour(window.to) : best ? 'sin tramo favorable' : 'Sin dato';
   const peakHour = best && best.hour != null ? `${String(best.hour).padStart(2, '0')}:00` : null;
   const peakTxt = best ? `${ratingLabel(best.rating)} (${v3Rng(best.surf)})` : null;
-  const wN = sel?.windSpeed != null && !isNaN(sel.windSpeed) ? Math.round(sel.windSpeed) : null;
-  const windTxt = wN == null ? 'Sin dato' : `${wN} km/h${sel.wind?.label ? ` ${sel.wind.label.toLowerCase()}` : ''}`;
+  const wN = sel?.windSpeed != null && !isNaN(sel.windSpeed) ? sel.windSpeed : null;
+  const windTxt = wN == null ? 'Sin dato' : `${hayPreferenciaUnidades() ? fmtViento(wN) : `${Math.round(wN)} km/h`}${sel.wind?.label ? ` ${sel.wind.label.toLowerCase()}` : ''}`;
   const tideTxt = sel?.tide != null && !isNaN(sel.tide) ? `${sel.tide >= 0 ? '+' : ''}${sel.tide.toFixed(2).replace('.', ',')} m` : 'Sin dato';
   const sst = sel?.sst ?? best?.sst;
-  const aguaTxt = sst != null && !isNaN(sst) ? `${Math.round(sst)} °C` : 'Sin dato';
+  const aguaTxt = sst != null && !isNaN(sst) ? (hayPreferenciaUnidades() ? fmtTemp(sst) : `${Math.round(sst)} °C`) : 'Sin dato';
   const traje = sst != null && !isNaN(sst) ? wetsuit(sst) : '';
   const peakSentence = best
     ? `Pico${peakHour ? ` a las ${peakHour}` : ''}: ${esc(peakTxt)}.`
@@ -1545,7 +1554,7 @@ function renderSpot(id) {
         <div class="days v3-days">${f.days.map((d, i) => `<button class="day ${i === state.dayIdx ? 'on' : ''} ${goodDay(d) ? `good-day ${ratingCls(d.rating)}` : ''}" data-day="${i}">
           ${i === bestDayIdx ? '<span class="day-badge-watch">MEJOR</span>' : ''}
           <div class="dn">${dayName(d.date, i)}</div><div class="dd">${dayShort(d.date)}</div>
-          ${goodDay(d) ? `<span class="good-day-label">${goodLabel(d.rating)}</span>` : ''}<div class="dh num">${range({ min: d.surfMin, max: d.surfMax })}<small> m</small></div><span class="rating-pill ${ratingCls(d.rating)}">${ratingLabel(d.rating)}</span>
+          ${goodDay(d) ? `<span class="good-day-label">${goodLabel(d.rating)}</span>` : ''}<div class="dh num">${range({ min: d.surfMin, max: d.surfMax })}<small> ${uAlt()}</small></div><span class="rating-pill ${ratingCls(d.rating)}">${ratingLabel(d.rating)}</span>
           <div class="rating-bar ${ratingCls(d.rating)}"></div></button>`).join('')}</div>
         <div class="card pad chart-wrap v3-card" style="margin-top:10px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
@@ -1799,16 +1808,16 @@ function nowPanel(spot, f, h) {
   const ex = tideExtremes(f.hours.slice(Math.max(0, nowIndex(f.hours) - 1), nowIndex(f.hours) + 26));
   const next = ex[0];
   return `<div class="now">
-    <div><div class="k">Surf · ${h.hour}:00</div><div class="hero-wave num">${range(h.surf)}<small> m</small></div><div class="d">${surfWords(h.surf.mid)}</div>${h.nowcastRatio ? `<div class="d" style="color:var(--brand);font-weight:600;margin-top:4px">Ajustado con boya (x${h.nowcastRatio.toFixed(1)})</div>` : ''}</div>
+    <div><div class="k">Surf · ${h.hour}:00</div><div class="hero-wave num">${range(h.surf)}<small> ${uAlt()}</small></div><div class="d">${surfWords(h.surf.mid)}</div>${h.nowcastRatio ? `<div class="d" style="color:var(--brand);font-weight:600;margin-top:4px">Ajustado con boya (x${h.nowcastRatio.toFixed(1)})</div>` : ''}</div>
     <div><div class="k">Viento</div><div class="v-sec num">${kmh(h.windSpeed)}</div><div class="d">${compass(h.windDir)} · ${h.wind.label}</div><div class="d">Rachas ${kmh(h.windGust)}</div></div>
     <div class="wide"><div class="k">Mar de fondo</div>
-      ${h.swells.slice(0, 3).map((s, i) => `<div class="swell-line num"><span class="dot s${i + 1}"></span>${m(s.h)} m · ${s.t ? s.t.toFixed(0) : '–'} s · ${compass(s.dir)} ${Math.round(s.dir)}° ${dirArrow(s.dir)} <span class="faint" style="font-weight:500">${s.kind}</span></div>`).join('') || '<div class="muted">Sin mar de fondo</div>'}
+      ${h.swells.slice(0, 3).map((s, i) => `<div class="swell-line num"><span class="dot s${i + 1}"></span>${m(s.h)} ${uAlt()} · ${s.t ? s.t.toFixed(0) : '–'} s · ${compass(s.dir)} ${Math.round(s.dir)}° ${dirArrow(s.dir)} <span class="faint" style="font-weight:500">${s.kind}</span></div>`).join('') || '<div class="muted">Sin mar de fondo</div>'}
     </div>
     <div><div class="k">Marea</div><div class="v-sec num">${h.tide != null ? (h.tide >= 0 ? '+' : '') + h.tide.toFixed(2) : '–'}<small> m</small></div>
       <div class="d">${next ? `${next.type === 'high' ? 'Pleamar' : 'Bajamar'} a las ${next.hour}:00` : ''}</div></div>
-    <div><div class="k">Agua</div><div class="v-sec num">${h.sst != null ? Math.round(h.sst) : '–'}<small> °C</small></div>
+    <div><div class="k">Agua</div><div class="v-sec num">${h.sst != null ? (hayPreferenciaUnidades() ? fmtTemp(h.sst) : `${Math.round(h.sst)}<small> °C</small>`) : '–'}</div>
       <div class="d">${wetsuit(h.sst)}</div></div>
-    <div><div class="k">Tiempo</div><div class="v-sec num">${h.temp != null ? Math.round(h.temp) : '–'}<small> °C</small></div>
+    <div><div class="k">Tiempo</div><div class="v-sec num">${h.temp != null ? (hayPreferenciaUnidades() ? fmtTemp(h.temp) : `${Math.round(h.temp)}<small> °C</small>`) : '–'}</div>
       <div class="d">Sol ${today.sunrise ?? '–'} – ${today.sunset ?? '–'}</div></div>
   </div>`;
 }
@@ -1834,16 +1843,16 @@ function humanSummary(spot, h) {
   if (r >= 4) {
     icon = ICON.wave;
     tag = 'Sesión épica · Muy buenas condiciones';
-    text = `Oleaje consistente de ${range(h.surf)} m con viento favorable (${h.wind?.label || 'limpio'}). Condiciones ideales para surfistas de nivel intermedio y avanzado.`;
+    text = `Oleaje consistente de ${range(h.surf)} ${uAlt()} con viento favorable (${h.wind?.label || 'limpio'}). Condiciones ideales para surfistas de nivel intermedio y avanzado.`;
   } else if (r >= 2) {
     if (windKey === 'offshore' || windKey === 'crossoff' || windKey === 'glassy') {
       icon = ICON.wave;
       tag = 'Olas limpias y manejables';
-      text = `Olas suaves de ${range(h.surf)} m con mar ordenado. Muy disfrutable con tabla evolutiva, tablón (longboard) o twin-fin.`;
+      text = `Olas suaves de ${range(h.surf)} ${uAlt()} con mar ordenado. Muy disfrutable con tabla evolutiva, tablón (longboard) o twin-fin.`;
     } else {
       icon = ICON.wave;
       tag = 'Mar chopi · revuelto';
-      text = `Viento de mar (${h.windSpeed != null && !isNaN(h.windSpeed) ? Math.round(h.windSpeed) + ' km/h' : ''}) levantando ola revuelta de ${range(h.surf)} m. Mejor con tablas con buen volumen o para pillar espumas.`;
+      text = `Viento de mar (${h.windSpeed != null && !isNaN(h.windSpeed) ? kmh(h.windSpeed) : ''}) levantando ola revuelta de ${range(h.surf)} ${uAlt()}. Mejor con tablas con buen volumen o para pillar espumas.`;
     }
   } else {
     if (h.surf?.mid < 0.25) {
@@ -1853,7 +1862,7 @@ function humanSummary(spot, h) {
     } else {
       icon = ICON.wind;
       tag = 'Condiciones duras o cruzadas';
-      text = `Oleaje de ${range(h.surf)} m desordenado por viento lateral/onshore. Recomendado esperar a la mejor franja horaria o buscar abrigo en espigón.`;
+      text = `Oleaje de ${range(h.surf)} ${uAlt()} desordenado por viento lateral/onshore. Recomendado esperar a la mejor franja horaria o buscar abrigo en espigón.`;
     }
   }
 
@@ -1878,8 +1887,8 @@ function miniHoursStrip(f, h) {
       ${upcoming.map((uh) => `
         <div class="mini-hour-item">
           <span class="mini-hour-time">${uh.hour}:00</span>
-          <span class="mini-hour-wave">${range(uh.surf)}<small>m</small></span>
-          <span class="rating-pill ${ratingCls(uh.rating)}" style="font-size:10px;padding:1px 5px">${ratingLabel(uh.rating)}</span>
+          <span class="mini-hour-wave">${range(uh.surf)}<small>${uAlt()}</small></span>
+          <span class="rating-pill ${ratingCls(uh.rating)}" style="font-size:11px;padding:1px 5px">${ratingLabel(uh.rating)}</span>
           <span class="mini-hour-wind" title="${uh.wind?.label || ''}">${dirArrow(uh.windDir || 0)} ${uh.windSpeed != null && !isNaN(uh.windSpeed) ? Math.round(uh.windSpeed) : ''}</span>
         </div>
       `).join('')}
@@ -1910,7 +1919,7 @@ function drawDay(spot, f) {
       $('#live-cam').hidden = false;
       const info = $('#clip-info'), p = clip.prevision || {};
       info.hidden = false;
-      info.innerHTML = `<b>Rewind histórico similar</b><p>${m(p.altura)} m · ${rnd(p.periodo)} s · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')}</p><a href="${esc(clip.url)}" target="_blank" rel="noopener" download>Descargar vídeo</a>`;
+      info.innerHTML = `<b>Rewind histórico similar</b><p>${m(p.altura)} ${uAlt()} · ${rnd(p.periodo)} s · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')}</p><a href="${esc(clip.url)}" target="_blank" rel="noopener" download>Descargar vídeo</a>`;
       $('#cam').scrollIntoView({ block: 'center' });
     }));
   }
@@ -1947,7 +1956,7 @@ function drawDay(spot, f) {
       line.setAttribute('x1', padL + i * bw + bw / 2);
       line.setAttribute('x2', padL + i * bw + bw / 2);
       line.classList.remove('hidden');
-      tip.innerHTML = `<b>${h.hour}:00</b><br>${range(h.surf)} m · ${h.swells[0]?.t ? Math.round(h.swells[0].t)+'s' : '–'} · ${kmh(h.windSpeed)} · ${h.tide != null ? h.tide.toFixed(2)+' m' : '–'}${h.nowcastRatio ? `<br><span style="color:var(--brand);font-weight:600">Ajustado con boya (x${h.nowcastRatio.toFixed(1)})</span>` : ''}`;
+      tip.innerHTML = `<b>${h.hour}:00</b><br>${range(h.surf)} ${uAlt()} · ${h.swells[0]?.t ? Math.round(h.swells[0].t)+'s' : '–'} · ${kmh(h.windSpeed)} · ${h.tide != null ? h.tide.toFixed(2)+' m' : '–'}${h.nowcastRatio ? `<br><span style="color:var(--brand);font-weight:600">Ajustado con boya (x${h.nowcastRatio.toFixed(1)})</span>` : ''}`;
       tip.classList.remove('hidden');
       tip.style.left = Math.max(70, Math.min(w - 70, padL + i * bw + bw / 2)) + 'px';
     };
@@ -2015,13 +2024,13 @@ function hourlyTable(f, dayIdx) {
   s += `<tr><th class="lbl">Día</th>${days.map((d, i) => `<th colspan="${cols.filter((c) => c.d === d).length}" class="daysep ${goodDay(d) ? `good-day ${ratingCls(d.rating)}` : ''}">${dayName(d.date, dayIdx + i)} ${dayShort(d.date)}</th>`).join('')}</tr>`;
   s += `<tr><th class="lbl">Hora</th>${cols.map((c) => `<th class="${c.first ? 'daysep' : ''}">${c.h.hour}h</th>`).join('')}</tr></thead><tbody>`;
   const kjCls = (e) => e == null ? '' : e < 50 ? 'kj-0' : e < 150 ? 'kj-1' : e < 400 ? 'kj-2' : 'kj-3';
-  s += row('Ola (m)', (c, i) => td(c, i, range(c.h.surf), `big hcell ${hClass(c.h.surf.mid)}`));
+  s += row(`Ola (${uAlt()})`, (c, i) => td(c, i, range(c.h.surf), `big hcell ${hClass(c.h.surf.mid)}`));
   s += row('Calidad', (c, i) => td(c, i, `<div class="${ratingCls(c.h.rating)}" title="${ratingLabel(c.h.rating)}">${ratingLabel(c.h.rating)}</div>`, 'cell-r'));
   s += row('Viento', (c, i) => td(c, i,
     `<div style="display:flex;flex-direction:column;align-items:center;gap:1px">
 <span>${dirArrow(c.h.windDir)} <b>${kmh(c.h.windSpeed)}</b></span>
-        <span class="faint" style="font-size:10px">r.${rnd(c.h.windGust)}</span>
-       <span class="wind-tag wind-${c.h.wind.key}" style="font-size:9px;padding:1px 4px">${WIND_SHORT[c.h.wind.key] || c.h.wind.label}</span>
+        <span class="faint" style="font-size:11px">r.${rnd(c.h.windGust)}</span>
+       <span class="wind-tag wind-${c.h.wind.key}" style="font-size:11px;padding:1px 4px">${WIND_SHORT[c.h.wind.key] || c.h.wind.label}</span>
      </div>`,
     `wcell-${c.h.wind.key}`));
   s += row('Dir. mar', (c, i) => td(c, i, `${dirArrow(c.h.swells[0]?.dir ?? c.h.waveDir)}<br>${compass(c.h.swells[0]?.dir ?? c.h.waveDir)}`));
@@ -2048,8 +2057,8 @@ function longRange(f) {
     return `<div class="lr-row ${goodDay({ rating: bestRating }) ? `good-day ${ratingCls(bestRating)}` : ''}">
       <div class="lr-day"><b>${dayName(d.date, i)}</b><span class="faint">${dayShort(d.date)}</span></div>
       <div class="lr-bars" title="Mañana: ${ratingLabel(a.rating)} · Tarde: ${ratingLabel(p.rating)}"><div class="${ratingCls(a.rating)}"></div><div class="${ratingCls(p.rating)}"></div></div><div class="rating-pill ${ratingCls(bestRating)}">${ratingLabel(bestRating)}</div>
-      <div class="lr-h num"><b>${range({ min: d.surfMin, max: d.surfMax })}</b> m</div>
-      <div class="lr-sw num">${sw ? `${m(sw.h)} m ${sw.t ? Math.round(sw.t) + ' s' : ''} ${dirArrow(sw.dir)} ${compass(sw.dir)}` : '–'}</div>
+      <div class="lr-h num"><b>${range({ min: d.surfMin, max: d.surfMax })}</b> ${uAlt()}</div>
+      <div class="lr-sw num">${sw ? `${m(sw.h)} ${uAlt()} ${sw.t ? Math.round(sw.t) + ' s' : ''} ${dirArrow(sw.dir)} ${compass(sw.dir)}` : '–'}</div>
       <div class="lr-w num">${dirArrow(b.windDir)} ${winds.length ? `${Math.round(Math.min(...winds))}–${Math.round(Math.max(...winds))} km/h` : '–'}</div>
       <div class="lr-c faint">${conf}</div>
     </div>`;
@@ -2089,7 +2098,7 @@ let capas3d = null;
 const pinHtml = (s) => {
   const f = state.fc?.spots[s.id];
   const h = f ? f.hours[nowIndex(f.hours)] : null;
-  return `<div class="map-pin ${h ? ratingCls(h.rating) : ''}"><span class="dot"></span><span class="lbl"><b>${esc(s.name)}</b>${h ? '<i>' + range(h.surf) + ' m</i>' : ''}</span></div>`;
+  return `<div class="map-pin ${h ? ratingCls(h.rating) : ''}"><span class="dot"></span><span class="lbl"><b>${esc(s.name)}</b>${h ? '<i>' + range(h.surf) + ' ' + uAlt() + '</i>' : ''}</span></div>`;
 };
 
 // Alterna entre el mapa plano y el relieve en 3D.
@@ -2180,20 +2189,20 @@ function abrirHojaSpot(spot) {
       </header>
       <nav class="hoja-dias" aria-label="Día">${dias.map((x, i) => `<button type="button" data-d="${i}" class="${i === di ? 'on' : ''} ${ratingCls(x.rating)}"><i></i>${dayName(x.date, i).slice(0, 3)}</button>`).join('')}</nav>
       <div class="hoja-ahora ${ratingCls(h.rating)}">
-        <div class="hoja-altura num">${range(h.surf)}<small> m</small></div>
+        <div class="hoja-altura num">${range(h.surf)}<small> ${uAlt()}</small></div>
         <div><div class="hoja-badge">${badge(h.rating)}</div><div class="hoja-hora">${textoDia(d.date, di)} · ${hora}</div></div>
       </div>
       <div class="v3-hoja-tres" role="group" aria-label="Tres horas de la jornada">
-        ${tres.map(({ x, idx }) => `<button type="button" data-h="${idx}" class="${idx === hi ? 'on' : ''} ${ratingCls(x.rating)}" aria-pressed="${idx === hi}" aria-label="${String(x.hour).padStart(2, '0')}:00, ${esc(ratingLabel(x.rating))}, ${range(x.surf)} m"><small>${String(x.hour).padStart(2, '0')}h</small><i></i><b>${x.rating == null || isNaN(x.rating) ? '–' : x.rating}</b><span>${esc(ratingLabel(x.rating))}</span></button>`).join('')}
+        ${tres.map(({ x, idx }) => `<button type="button" data-h="${idx}" class="${idx === hi ? 'on' : ''} ${ratingCls(x.rating)}" aria-pressed="${idx === hi}" aria-label="${String(x.hour).padStart(2, '0')}:00, ${esc(ratingLabel(x.rating))}, ${range(x.surf)} ${uAlt()}"><small>${String(x.hour).padStart(2, '0')}h</small><i></i><b>${x.rating == null || isNaN(x.rating) ? '–' : x.rating}</b><span>${esc(ratingLabel(x.rating))}</span></button>`).join('')}
       </div>
       <div class="hoja-datos">
-        <span>${ICON.wave}${m(sw?.h)} m · ${sw?.t ? Math.round(sw.t) + ' s' : '–'} ${dirArrow(sw?.dir)} ${compass(sw?.dir)}</span>
+        <span>${ICON.wave}${m(sw?.h)} ${uAlt()} · ${sw?.t ? Math.round(sw.t) + ' s' : '–'} ${dirArrow(sw?.dir)} ${compass(sw?.dir)}</span>
         <span>${ICON.wind}${fmtViento(h.windSpeed)} ${dirArrow(h.windDir)} <span class="wind-tag wind-${h.wind?.key ?? 'na'}">${esc(h.wind?.label ?? '–')}</span></span>
         ${h.tide != null ? `<span>Marea ${h.tide >= 0 ? '+' : ''}${h.tide.toFixed(2)} m</span>` : ''}
         ${h.sst != null ? `<span>Agua ${fmtTemp(h.sst)}</span>` : ''}
       </div>
       <div class="hoja-horas" role="group" aria-label="Hora del día">
-        ${hs.map((x, i) => `<button type="button" data-h="${i}" class="${i === hi ? 'on' : ''} ${ratingCls(x.rating)}" aria-label="${String(x.hour).padStart(2, '0')}:00, ${range(x.surf)} m"><i style="height:${Math.max(6, Math.round((x.surf.mid / tope) * 100))}%"></i>${x.hour % 3 === 0 ? `<em>${x.hour}</em>` : ''}</button>`).join('')}
+        ${hs.map((x, i) => `<button type="button" data-h="${i}" class="${i === hi ? 'on' : ''} ${ratingCls(x.rating)}" aria-label="${String(x.hour).padStart(2, '0')}:00, ${range(x.surf)} ${uAlt()}"><i style="height:${Math.max(6, Math.round((x.surf.mid / tope) * 100))}%"></i>${x.hour % 3 === 0 ? `<em>${x.hour}</em>` : ''}</button>`).join('')}
       </div>`;
     el.querySelector('.hoja-x').addEventListener('click', cerrarHojaSpot);
     el.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {
@@ -2329,7 +2338,7 @@ function reproducirCamCard(el) {
 function camInfo(s) {
   const f = state.fc?.spots[s.id];
   const h = f ? f.hours[nowIndex(f.hours)] : null;
-  return h ? `<span class="cam-card-height num">${range(h.surf)}<small> m</small></span><span class="rating-pill ${ratingCls(h.rating)}" style="font-size:10px">${ratingLabel(h.rating)}</span><span class="cam-card-wind">${h.windSpeed != null && !isNaN(h.windSpeed) ? Math.round(h.windSpeed) + ' km/h ' : ''}${esc(h.wind?.label ?? '')}</span>` : '';
+  return h ? `<span class="cam-card-height num">${range(h.surf)}<small> ${uAlt()}</small></span><span class="rating-pill ${ratingCls(h.rating)}" style="font-size:11px">${ratingLabel(h.rating)}</span><span class="cam-card-wind">${h.windSpeed != null && !isNaN(h.windSpeed) ? kmh(h.windSpeed) + ' ' : ''}${esc(h.wind?.label ?? '')}</span>` : '';
 }
 
 // Comparar dos cámaras a la vez, cada una de un spot distinto.

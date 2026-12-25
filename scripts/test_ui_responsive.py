@@ -94,8 +94,9 @@ class TestUIResponsive(unittest.TestCase):
         html = self._render_page_dom(url, 390, 844)
         
         # 1. Comprobar fotografía libre del spot y atribución
-        # La foto va junto al nombre y la galería (con autor y licencia en el visor) en la pestaña Fotos.
-        self.assertIn("spot-thumb", html, "Debe existir la foto pequeña junto al nombre")
+        # En v3 la foto va en el héroe de la ficha y la galería (con autor y licencia en el visor) en la pestaña Fotos.
+        self.assertIn("v3-spot-hero", html, "Debe existir el héroe de la ficha con la foto del spot")
+        self.assertIn("background-image:url(", html, "El héroe debe mostrar la foto libre del spot")
         self.assertIn('id="galeria"', html, "Debe existir la galería de fotos")
         self.assertIn('data-tab="fotos"', html, "Debe existir la pestaña Fotos")
         
@@ -126,7 +127,8 @@ class TestUIResponsive(unittest.TestCase):
         html = self._render_page_dom(url, 1366, 768)
         
         # Verificar presencia de layout de escritorio
-        self.assertIn("spot-thumb", html)
+        self.assertIn("v3-spot-hero", html)
+        self.assertIn("background-image:url(", html)
         self.assertIn('id="galeria"', html)
         self.assertIn("similar-conditions-card", html)
         self.assertIn("session-evidence-card", html)
@@ -138,7 +140,8 @@ class TestUIResponsive(unittest.TestCase):
         html = self._render_page_dom(url, 390, 844)
         
         # Verificar que otro spot distinto (Vinaròs) carga su foto propia
-        self.assertIn("spot-thumb", html)
+        self.assertIn("v3-spot-hero", html)
+        self.assertIn("background-image:url(", html)
         self.assertIn('data-tab="fotos"', html)
 
     def test_css_reglas_responsivas_sin_overflow(self):

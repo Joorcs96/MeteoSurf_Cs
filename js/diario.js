@@ -3,7 +3,7 @@
 // (id, spotId, datetime, calidad, tamano, comentario, createdAt) y añade campos
 // opcionales (nota, duracion, tabla) sin romper las sesiones ya guardadas.
 import { SPOTS } from './spots.js';
-import { fmtAltura, fmtViento } from './unidades.js';
+import { fmtAltura, fmtViento, unidadAltura } from './unidades.js';
 import { getEquipo } from './equipo.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -61,7 +61,7 @@ function horaPrevista(fc, spotId, datetime) {
   const key = String(datetime).slice(0, 13);
   const h = f.hours.find((x) => String(x.time).slice(0, 13) === key);
   if (!h || h.surf?.mid == null || Number.isNaN(Number(h.surf.mid))) return null;
-  return `<span class="v3-diario-prev">Previsto ${fmtAltura(h.surf.mid)} m · ${fmtViento(h.windSpeed)}</span>`;
+  return `<span class="v3-diario-prev">Previsto ${fmtAltura(h.surf.mid)} ${unidadAltura()} · ${fmtViento(h.windSpeed)}</span>`;
 }
 
 function categoriaTamano(mid) {

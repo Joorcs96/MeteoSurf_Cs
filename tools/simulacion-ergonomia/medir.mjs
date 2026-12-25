@@ -35,6 +35,11 @@ for (const [disp, v] of Object.entries(DISPOSITIVOS)) {
     await page.goto('about:blank');
     await page.goto(base + t.ruta, { waitUntil: 'domcontentloaded' });
     let m = null;
+    if (Array.isArray(t.pasos) && t.pasos.length) {
+      for (const paso of t.pasos) {
+        try { await page.waitForSelector(paso, { timeout: 6000 }); await page.click(paso); await page.waitForTimeout(250); } catch {}
+      }
+    }
     for (let i = 0; i < 24 && !m; i++) {
       await page.waitForTimeout(500);
       m = await page.evaluate((sels) => {

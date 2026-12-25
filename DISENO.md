@@ -51,3 +51,11 @@ Revisión 18/10:
 - Tipografía Inter con titulares más pesados y apretados (800) y cifras de altura de ola ampliadas (30-38 px).
 - Miniatura de mapa sobria (CARTO Voyager zoom 14, 64x64 px, radio 12 px, centrado exacto con indicador de calidad sin marcos recargados).
 - Espaciado en cuadrícula con separación de 12-16 px y mayor contraste en chips y controles táctiles.
+
+## Revisión 25/12/2026 — Rediseño v3 (oscuro por defecto + aguamarina)
+
+- **Identidad propia:** azul marino profundo `#0b1220` + acento aguamarina `#34e0c8` (modo claro opcional `#f3f6fa` + `#0a8f86`). Sin marca ni colores de terceros.
+- **Portada y ficha v3 (`css/v3.css`, `js/v3-ui.js`):** héroe con foto o cámara en directo, tres cifras grandes (`OLA`, `VIENTO`, `MAREA`), agua/periodo, insignia numérica `0–7` con etiqueta, pestañas de día con punto de pico, deslizador de 24 barras con scroll interno y bloque «Qué explica la nota».
+- **Navegación móvil:** barra inferior de 5 destinos (`Ahora`, `Ventanas`, `Mapa`, `Cámaras`, `Más`). La hoja «Más» da acceso a `Jornada`, `Previsión`, `Mis spots`, `Mi equipo`, `Diario`, `Asistente` y `Ajustes`.
+- **Ergonomía verificada:** controles táctiles mínimos `36–44 px`, textos mínimos `11 px`, cero scroll horizontal en 360–1440 px y `3,31` quejas/1.000 sesiones simuladas (0 bajas por molestia). Detalle en `docs/INFORME-ERGONOMIA-V3.md`.
+- **Unidades y temas:** preferencia persistida en `localStorage` (`msc_unidades`, `msc_theme`) aplicada en portada, ficha, ventanas, diario, equipo y vistas secundarias.

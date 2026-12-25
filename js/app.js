@@ -8,7 +8,7 @@ import { iniciarCapas, motorLeaflet } from './mapa-capas.js';
 import { puntosSector, puntoEnRumbo, LARGO_FLECHA } from './orientaciones-mapa.js';
 import { createJornadaView } from './jornada.js';
 import { initNotificaciones } from './notificaciones.js';
-import { badge as v3Badge, spotCard as v3SpotCard, statsBlock as v3StatsBlock, dayTabs as v3DayTabs, bars24 as v3Bars24, driversGrid as v3DriversGrid, factsList as v3FactsList, faqSpot as v3FaqSpot } from './v3-ui.js';
+import { wetsuit, fmtRange, badge as v3Badge, spotCard as v3SpotCard, statsBlock as v3StatsBlock, dayTabs as v3DayTabs, bars24 as v3Bars24, driversGrid as v3DriversGrid, factsList as v3FactsList, faqSpot as v3FaqSpot } from './v3-ui.js';
 // Onboarding para principiantes: solo se abre desde la ayuda voluntaria
 function showOnboarding() {
   const overlay = document.querySelector('.onboard-overlay');
@@ -298,19 +298,16 @@ function getSpotNowData(spot, fc) {
   const hours = spotFc?.hours || [];
   const idx = nowIndex(hours);
   const h = hours[idx] || null;
-  const rating = h?.rating ?? 0;
+  const rating = h?.rating ?? null;
   const surfMid = h?.surf?.mid ?? (h?.surfMin != null && h?.surfMax != null ? (h.surfMin + h.surfMax) / 2 : 0);
-  const surfRange = h?.surf ? range(h.surf) : (surfMid ? `${surfMid.toFixed(1)} m` : '–');
-  const sw = h?.swells?.[0];
-  const period = sw?.t ? Math.round(sw.t) : (h?.period ? Math.round(h.period) : null);
-  const swellDir = sw?.dir != null ? compass(sw.dir) : '';
-  const windSpd = h?.windSpeed != null && !isNaN(h.windSpeed) ? Math.round(h.windSpeed) : 0;
   const windDir = h?.windDirTxt || (h?.wind?.direction != null ? compass(h.wind.direction) : '');
   const windType = h?.wind?.txt || WIND_SHORT[h?.wind?.key] || (h?.wind?.key === 'offshore' ? 'Terral' : h?.wind?.key === 'onshore' ? 'Mar adentro' : h?.wind?.key === 'glassy' ? 'Calma' : '');
-  const score = rating * 100 + surfMid;
+  const score = (rating ?? -1) * 100 + surfMid;
 
   let recomendacion = '';
-  if (rating >= 6) {
+  if (rating == null) {
+    recomendacion = 'Sin datos de previsión para esta hora.';
+  } else if (rating >= 6) {
     recomendacion = '¡Momento excelente! Ola muy bien formada y viento idóneo. Sesión recomendada de referencia hoy.';
   } else if (rating >= 4) {
     recomendacion = 'Buenas condiciones para entrar. Olas bien formadas y viento favorable en este punto.';
@@ -329,274 +326,20 @@ function getSpotNowData(spot, fc) {
     spot,
     h,
     rating,
-    ratingLabel: ratingLabel(rating),
-    ratingCls: ratingCls(rating),
     surfMid,
-    surfRange,
-    period,
-    swellDir,
-    windSpd,
     windDir,
     windType,
     score,
     recomendacion,
     hasCam: cams.length > 0,
-    hasRewind: clips.length > 0,
-    camId: cams[0]?.id || null
+    hasRewind: clips.length > 0
   };
-}
-
-function renderHeroNowCard(d, chosen = false) {
-  const { spot, ratingLabel, ratingCls, surfRange, period, swellDir, windSpd, windDir, windType, recomendacion, hasCam, hasRewind } = d;
-  const isFav = favs.has(spot.id);
-  const hours = state.fc?.spots?.[spot.id]?.hours || [];
-  const upcoming = hours.slice(nowIndex(hours), nowIndex(hours) + 4);
-
-  return `
-    <div class="hero-now-wrap">
-      <div class="spot-card2 hero-now-card ${ratingCls}">
-        <div class="hero-now-media">
-          <div id="hero-cam-target" class="hero-now-cam-box" data-camspot="${esc(spot.id)}"></div>
-          <span class="hero-now-badge">${ICON.wave} ${chosen ? 'Tu spot ahora' : 'Mejor opción local ahora'}</span>
-          <button class="fav-btn fav sc-fav ${isFav ? 'on' : ''}" data-fav="${esc(spot.id)}" aria-label="Favorito" title="Favorito">${ICON.star}</button>
-        </div>
-
-        <a class="hero-now-data-link" href="#/spot/${encodeURIComponent(spot.id)}" aria-label="${esc(spot.name)}: ${surfRange} m, ${ratingLabel}">
-          <div class="hero-now-info">
-            <div class="hero-now-title-row">
-              <h2 class="hero-now-name">${esc(spot.name)}</h2>
-              <span class="rating-pill ${ratingCls}">${ratingLabel}</span>
-            </div>
-            <div class="hero-now-zone">${esc(spot.zoneName)}</div>
-            <div class="hero-now-meta">
-              <span><strong>${surfRange} m</strong> de ola</span>
-              <span class="sep">·</span>
-              <span>${period ? `${period} s` : '–'}${swellDir ? ` ${esc(swellDir)}` : ''}</span>
-              <span class="sep">·</span>
-              <span>${windSpd} km/h ${esc(windDir)}${windType ? ` (${esc(windType)})` : ''}</span>
-            </div>
-          </div>
-          <div class="hero-now-cond-side">
-            <span class="sc-h num">${surfRange}<small> m</small></span>
-          </div>
-        </a>
-      </div>
-
-      <div class="hero-now-panel">
-        <div class="hero-now-forecast">
-          <span class="hero-now-forecast-title">Previsión · próximas horas</span>
-          ${upcoming.length ? `<div class="hero-now-forecast-list">${upcoming.map((hour) => `
-            <div class="hero-now-forecast-hour">
-              <time>${esc(String(hour.hour).padStart(2, '0'))}:00</time>
-              <strong>${esc(range(hour.surf))} m</strong>
-              <span>${Math.round(hour.windSpeed || 0)} km/h</span>
-            </div>`).join('')}</div>` : '<p class="muted">Cargando la previsión del spot…</p>'}
-        </div>
-        <div class="hero-now-rec">
-          <strong>Recomendación:</strong> ${esc(recomendacion)}
-        </div>
-        <div class="hero-now-actions">
-          <a class="chip btn on" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver ficha completa de ${esc(spot.name)}">${ICON.wave} Ver spot</a>
-          ${hasCam ? `<a class="chip btn" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver cámara en directo de ${esc(spot.name)}">${ICON.cam} Cámara en directo</a>` : ''}
-          ${hasRewind ? `<a class="chip btn" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver grabaciones Rewind de ${esc(spot.name)}">${ICON.rewind} Rewind</a>` : ''}
-          <a class="chip btn" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver previsión detallada de ${esc(spot.name)}">${ICON.calendar} Previsión detallada</a>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function renderLocalCardNow(d) {
-  const { spot, ratingLabel, ratingCls, surfRange, period, swellDir, windSpd, windDir, recomendacion, hasCam, hasRewind } = d;
-  const foto = spot.photo?.thumb ? miniatura(spot.photo.thumb, 500) : '';
-  const cam = camsForSpot(spot)[0];
-  const isFav = favs.has(spot.id);
-
-  return `
-    <div class="spot-card-now-item">
-      <div class="spot-card2 ${ratingCls}">
-        <a class="sc-link" href="#/spot/${encodeURIComponent(spot.id)}" aria-label="${esc(spot.name)}: ${surfRange} m, ${ratingLabel}">
-          ${foto ? `<img class="sc-img" src="${esc(foto)}" alt="" aria-hidden="true" loading="lazy" decoding="async">` : ''}
-          <span class="sc-shade"></span>
-          ${cam ? `<span class="sc-cam" title="Cámara en directo">${ICON.cam} Directo</span>` : ''}
-          <span class="sc-info">
-            <span class="sc-name">${esc(spot.name)}</span>
-            <span class="sc-zone">${esc(spot.zoneName)}</span>
-            <span class="sc-meta">${surfRange} m · ${period ? `${period} s` : '–'}${swellDir ? ` ${esc(swellDir)}` : ''} · ${windSpd} km/h ${esc(windDir)}</span>
-          </span>
-          <span class="sc-cond">
-            <span class="sc-h num">${surfRange}<small> m</small></span>
-            <span class="rating-pill ${ratingCls}">${ratingLabel}</span>
-          </span>
-        </a>
-        <button class="fav-btn fav sc-fav ${isFav ? 'on' : ''}" data-fav="${esc(spot.id)}" aria-label="Favorito">${ICON.star}</button>
-      </div>
-      <div class="spot-card-now-sub">
-        <p class="sc-now-rec">${esc(recomendacion)}</p>
-        <div class="sc-now-actions">
-          <a class="chip btn" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver spot ${esc(spot.name)}">${ICON.wave} Spot</a>
-          ${hasCam ? `<a class="chip btn" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver cámara de ${esc(spot.name)}">${ICON.cam} Cámara</a>` : ''}
-          ${hasRewind ? `<a class="chip btn" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver Rewind de ${esc(spot.name)}">${ICON.rewind} Rewind</a>` : ''}
-          <a class="chip btn" href="#/spot/${encodeURIComponent(spot.id)}" title="Ver previsión de ${esc(spot.name)}">${ICON.calendar} Previsión</a>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-// ---------- Portada Principal: Ahora ----------
-function renderAhoraLegacy() {
-  document.title = 'MeteoSurf_Cs · ¿Dónde surfear ahora en Castellón?';
-  const fc = state.fc;
-
-  // Spots locales de referencia requeridos por el usuario: Planetario, Morro de Gos, Voramar y Palaciet
-  const localSpotIds = ['Planetario', 'MorroGos', 'Voramar', 'Palaciet'];
-  const localSpots = localSpotIds.map((id) => SPOTS.find((s) => s.id === id)).filter(Boolean);
-  const nowLocal = localSpots.map((s) => getSpotNowData(s, fc)).sort((a, b) => b.score - a.score);
-  const bestLocal = nowLocal[0];
-  const selectedId = localStorage.getItem('home_spot');
-  const selectedSpot = selectedId && SPOTS.find((s) => s.id === selectedId);
-  const heroSpot = selectedSpot ? getSpotNowData(selectedSpot, fc) : bestLocal;
-  const otherLocal = nowLocal.filter((d) => d.spot.id !== heroSpot?.spot.id);
-
-  const farCandidates = SPOTS.filter((s) => !localSpotIds.includes(s.id));
-  const nowFar = farCandidates.map((s) => getSpotNowData(s, fc)).sort((a, b) => b.score - a.score);
-  const bestFar = nowFar[0];
-
-  const compensaAlejarse = bestFar && bestLocal && (
-    bestFar.rating > bestLocal.rating ||
-    (bestFar.rating === bestLocal.rating && (bestFar.surfMid >= bestLocal.surfMid + 0.25)) ||
-    (bestLocal.surfMid < 0.35 && bestFar.surfMid >= 0.5 && bestFar.rating >= 3)
-  );
-
-  const farBetterSpots = nowFar.filter((f) =>
-    f.rating > (bestLocal?.rating || 0) ||
-    (f.rating === (bestLocal?.rating || 0) && f.surfMid > (bestLocal?.surfMid || 0) + 0.15)
-  );
-
-  let alejarseExplicacion = '';
-  if (compensaAlejarse && bestFar) {
-    alejarseExplicacion = `Hoy sí merece la pena desplazarse: en <strong>${esc(bestFar.spot.name)}</strong> hay mejores condiciones (${bestFar.surfRange} m de ola y viento ${esc(bestFar.windType || bestFar.windDir || '')}) que en la zona local (${bestLocal?.surfRange || '–'} m en ${esc(bestLocal?.spot?.name || '')}).`;
-  } else {
-    alejarseExplicacion = `Hoy <strong>no compensa alejarse</strong> de la zona de Castellón. Las mejores condiciones de la costa están concentradas en los spots locales (encabezados por <strong>${esc(bestLocal?.spot?.name || 'Castellón')}</strong> con ${bestLocal?.surfRange || '–'} m). En Peñíscola, Vinaròs o el sur no hay oleaje superior que justifique el desplazamiento.`;
-  }
-
-  view.innerHTML = `
-    ${fc?.stale ? `<div class="banner">Sin conexión con el servicio de previsión. Mostrando la última previsión guardada (${new Date(fc.fetchedAt).toLocaleString('es-ES')}).</div>` : ''}
-    <div class="region-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-      <div>
-        <h1>¿Dónde entrar ahora?</h1>
-        <p class="sub">Costa de Castellón · Condiciones en tiempo real ordenadas por calidad${fc ? ` · Actualizado ${new Date(fc.fetchedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</p>
-      </div>
-      <label class="now-spot-picker">Tu spot <select id="home-spot-select" aria-label="Spot de la portada">
-        <option value="">Mejor opción local</option>
-        ${SPOTS.map((s) => `<option value="${esc(s.id)}"${selectedId === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
-      </select></label>
-    </div>
-
-    <!-- BLOQUE PRINCIPAL: MEJOR SPOT LOCAL CON WEBCAM EN VIVO (HERO) -->
-    <section class="now-hero-section" aria-label="Mejor opción local para surfear ahora">
-      ${heroSpot ? renderHeroNowCard(heroSpot, !!selectedSpot) : '<p class="muted">Cargando datos de condiciones...</p>'}
-    </section>
-
-    <!-- BLOQUE PRINCIPAL: OTRAS OPCIONES LOCALES (COMPACTAS) -->
-    <section class="now-local-section" aria-label="Otras opciones locales en Castellón" style="margin-top:28px">
-      <div class="section-title">Otras opciones en Castellón <span class="faint">Planetario, Voramar, Morro de Gos y El Palaciet</span></div>
-      <div class="spot-grid">
-        ${otherLocal.map(renderLocalCardNow).join('')}
-      </div>
-    </section>
-
-    <!-- BLOQUE SECUNDARIO: SI COMPENSA ALEJARSE -->
-    <section class="now-far-section" aria-label="Si compensa alejarse" style="margin-top:32px">
-      <div class="section-title">Si compensa alejarse <span class="faint">Peñíscola, Vinaròs y resto de la costa</span></div>
-      <div class="banner" style="margin-bottom:16px;line-height:1.5">
-        ${alejarseExplicacion}
-      </div>
-      <div class="spot-grid">
-        ${(compensaAlejarse && farBetterSpots.length ? farBetterSpots.slice(0, 3) : nowFar.slice(0, 2)).map(renderLocalCardNow).join('')}
-      </div>
-    </section>
-
-    <!-- MAPA AEMET: PREDICCIÓN MARÍTIMA LEVANTE -->
-    <section class="now-aemet-section" aria-label="Mapa AEMET predicción marítima" style="margin-top:32px">
-      <div class="section-title">Mapa AEMET <span class="faint">Predicción marítima · Mar combinada · Levante</span></div>
-      <div class="card" style="overflow:hidden">
-        <div style="position:relative;background:var(--surface-2);min-height:220px;display:flex;align-items:center;justify-content:center">
-          <img id="aemet-map-img" src="" alt="Predicción marítima AEMET para el Levante" loading="eager"
-               style="display:none;max-width:100%;height:auto;width:100%;object-fit:contain">
-          <div id="aemet-map-skeleton" class="skeleton" style="position:absolute;inset:0;border-radius:0"></div>
-          <p id="aemet-map-error" style="display:none;position:relative;z-index:1;padding:24px;text-align:center;font-size:13px;color:var(--text-2)">
-            Mapa AEMET no disponible en este momento.<br>
-            <a href="https://www.aemet.es/es/eltiempo/prediccion/maritima?opc1=0&opc3=0&area=val1" target="_blank" rel="noopener" style="color:var(--text-2)">Ver en aemet.es →</a>
-          </p>
-        </div>
-        <div style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px">
-          <div style="display:flex;justify-content:space-between;align-items:center;min-height:20px">
-            <span id="aemet-map-time" style="font-size:13px;color:var(--text-2);font-weight:600"></span>
-            <span id="aemet-map-frame" style="font-size:13px;color:var(--text-2)"></span>
-          </div>
-          <div id="aemet-timeline" style="display:flex;gap:2px;height:4px"></div>
-          <div style="display:flex;justify-content:center;align-items:center;gap:6px">
-            <button class="chip btn" id="aemet-first" aria-label="Primer fotograma" title="Inicio" style="min-height:36px;padding:6px 10px;font-size:14px">⏮</button>
-            <button class="chip btn" id="aemet-prev" aria-label="Anterior" title="Anterior" style="min-height:36px;padding:6px 10px;font-size:14px">⏪</button>
-            <button class="chip btn on" id="aemet-play" aria-label="Reproducir" title="Reproducir" style="min-height:40px;padding:8px 18px;font-size:16px">▶</button>
-            <button class="chip btn" id="aemet-next" aria-label="Siguiente" title="Siguiente" style="min-height:36px;padding:6px 10px;font-size:14px">⏩</button>
-            <button class="chip btn" id="aemet-last" aria-label="Último fotograma" title="Final" style="min-height:36px;padding:6px 10px;font-size:14px">⏭</button>
-          </div>
-          <p style="font-size:11px;color:var(--text-2);text-align:center;margin:0">
-            Modelo WAM · AEMET · Levante ·
-            <a href="https://www.aemet.es/es/eltiempo/prediccion/maritima?opc1=0&opc3=0&area=val1" target="_blank" rel="noopener" style="color:var(--text-2)">Ver en aemet.es →</a>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    ${footer()}
-  `;
-
-  // Montar la webcam en directo en la tarjeta Hero destacada si el spot tiene cámara
-  const heroCamTarget = view.querySelector('#hero-cam-target');
-  if (heroCamTarget && heroSpot) {
-    const cam = camsForSpot(heroSpot.spot)[0];
-    const showAemet = () => {
-      if (!heroCamTarget.isConnected || heroCamTarget.dataset.fallback) return;
-      heroCamTarget.dataset.fallback = 'aemet';
-      stopCam(heroCamTarget);
-      const section = view.querySelector('.now-aemet-section');
-      if (!section) return;
-      section.style.marginTop = '0';
-      heroCamTarget.appendChild(section);
-      heroCamTarget.closest('.hero-now-media')?.classList.add('is-aemet');
-      const badge = view.querySelector('.hero-now-badge');
-      if (badge) badge.textContent = 'Previsión marítima AEMET';
-    };
-    if (cam) {
-      const observer = new MutationObserver(() => {
-        if (heroCamTarget.querySelector('.cam-msg, .cam-badge-sin-senal')) {
-          observer.disconnect(); showAemet();
-        }
-      });
-      observer.observe(heroCamTarget, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-      playCam(heroCamTarget, cam, { autoplay: true });
-    } else showAemet();
-  }
-
-  view.querySelector('#home-spot-select')?.addEventListener('change', (event) => {
-    const id = event.target.value;
-    if (id) localStorage.setItem('home_spot', id);
-    else localStorage.removeItem('home_spot');
-    route();
-  });
-
-  bindFavs();
-  initAemetMapWidget();
 }
 
 // ---------- Portada v3: Ahora ----------
 function v3Rng(s) {
-  const t = range(s);
-  return t === '-' ? 'Sin dato' : t.replace(/\./g, ',').replace('-', '–') + ' m';
+  const value = fmtRange(s);
+  return value === 'Sin dato' ? value : value + ' m';
 }
 
 function nowRefPos() {
@@ -605,7 +348,6 @@ function nowRefPos() {
 
 function heroStatsItems(d, hours, idx) {
   const h = d?.h || null;
-  const sst = h?.sst != null && !isNaN(h.sst) ? h.sst : null;
   let tideVal = 'Sin dato';
   let tideNote = '';
   if (h?.tide != null && !isNaN(h.tide)) {
@@ -617,7 +359,7 @@ function heroStatsItems(d, hours, idx) {
     }
   }
   return [
-    { label: 'OLA', value: h ? v3Rng(h.surf).replace(/ m$/, '') : 'Sin dato', unit: h ? 'm' : '', note: h?.surf?.mid != null ? surfWords(h.surf.mid) : '' },
+    { label: 'OLA', value: fmtRange(h?.surf), unit: fmtRange(h?.surf) !== 'Sin dato' ? 'm' : '', note: h?.surf?.mid != null ? surfWords(h.surf.mid) : '' },
     { label: 'VIENTO', value: h && h.windSpeed != null && !isNaN(h.windSpeed) ? String(Math.round(h.windSpeed)) : 'Sin dato', unit: h && h.windSpeed != null && !isNaN(h.windSpeed) ? 'km/h' : '', note: h ? [d.windType, d.windDir].filter(Boolean).join(' · ') : '' },
     { label: 'MAREA', value: tideVal, unit: tideVal === 'Sin dato' ? '' : 'm', note: tideNote }
   ];
@@ -634,20 +376,19 @@ function heroExtraHtml(h) {
   </div>`;
 }
 
-function renderHeroNowCardV3(d, chosen = false) {
+function renderHeroNowCard(d, chosen = false) {
   const { spot, recomendacion, hasCam, hasRewind } = d;
   const isFav = favs.has(spot.id);
   const hours = state.fc?.spots?.[spot.id]?.hours || [];
   const idx = hours.length ? nowIndex(hours) : -1;
   const h = hours[idx] || null;
-  const foto = spot.photo?.thumb ? miniatura(spot.photo.thumb, 900) : '';
+  const foto = spot.photo?.thumb ? miniatura(spot.photo.thumb, 960) : '';
   return `
     <article class="v3-hero hero-now-card ${h ? ratingCls(h.rating) : 'r-na'}"${foto ? ` style="background-image:url('${esc(foto)}')"` : ''}>
       <div id="hero-cam-target" class="hero-now-cam-box" data-camspot="${esc(spot.id)}"></div>
       <span class="hero-now-badge v3-chip">${ICON.wave} ${chosen ? 'Tu spot ahora' : 'Mejor opción local ahora'}</span>
-      <button class="fav-btn fav sc-fav ${isFav ? 'on' : ''}" data-fav="${esc(spot.id)}" aria-label="Favorito" title="Favorito">${ICON.star}</button>
+      <button class="fav-btn fav sc-fav ${isFav ? 'on' : ''}" data-fav="${esc(spot.id)}" aria-label="Favorito" aria-pressed="${isFav}" title="Favorito">${ICON.star}</button>
       <div class="inner">
-        <div class="v3-crumbs"><a href="#/ahora">Castellón</a><span>›</span><span>${esc(spot.zoneName)}</span></div>
         <div class="hero-now-title-row">
           <a class="v3-hero-link" href="#/spot/${encodeURIComponent(spot.id)}"><h2 class="v3-title">${esc(spot.name)}</h2></a>
           ${v3Badge(h ? h.rating : null)}
@@ -658,11 +399,39 @@ function renderHeroNowCardV3(d, chosen = false) {
       ${heroExtraHtml(h)}
       <div class="hero-now-actions">
         <a class="v3-btn primary" href="#/spot/${encodeURIComponent(spot.id)}">Ver spot</a>
-        ${hasCam ? `<a class="v3-btn" href="#/spot/${encodeURIComponent(spot.id)}">Cámara en directo</a>` : ''}
-        ${hasRewind ? `<a class="v3-btn" href="#/spot/${encodeURIComponent(spot.id)}">Rewind</a>` : ''}
-        <a class="v3-btn" href="#/spot/${encodeURIComponent(spot.id)}">Previsión detallada</a>
+        ${hasCam ? `<a class="v3-btn" href="#/spot/${encodeURIComponent(spot.id)}?ver=camara">Cámara en directo</a>` : ''}
+        ${hasRewind ? `<a class="v3-btn" href="#/spot/${encodeURIComponent(spot.id)}?ver=rewind">Rewind</a>` : ''}
+        <a class="v3-btn" href="#/spot/${encodeURIComponent(spot.id)}?ver=horas">Previsión detallada</a>
       </div>
     </article>`;
+}
+
+function bindHours(prefix, hours, selected) {
+  const bars = view.querySelector('#' + prefix + '-bars');
+  const drivers = view.querySelector('#' + prefix + '-drivers');
+  bars.innerHTML = v3Bars24(hours, selected);
+  const buttons = [...bars.querySelectorAll('[data-bar]')];
+  const scroll = bars.firstElementChild;
+  function select(index) {
+    selected = index;
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+    });
+    drivers.innerHTML = v3DriversGrid(hours[index]);
+    const button = buttons[index];
+    scroll.scrollLeft = button.offsetLeft - (scroll.clientWidth - button.offsetWidth) / 2;
+  }
+  buttons.forEach((button, i) => {
+    button.onclick = () => select(i);
+    button.onkeydown = (event) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      select(Math.max(0, Math.min(buttons.length - 1, i + (event.key === 'ArrowRight' ? 1 : -1))));
+      buttons[selected].focus({ preventScroll: true });
+    };
+  });
+  select(Math.min(selected, buttons.length - 1));
 }
 
 function renderAhora() {
@@ -689,22 +458,38 @@ function renderAhora() {
     f.rating > (bestLocal?.rating || 0) ||
     (f.rating === (bestLocal?.rating || 0) && f.surfMid > (bestLocal?.surfMid || 0) + 0.15)
   );
-  const alejarseExplicacion = compensaAlejarse && bestFar
+  const alejarseExplicacion = bestLocal?.rating == null || bestFar?.rating == null
+    ? 'Sin datos suficientes para comparar las zonas.'
+    : compensaAlejarse && bestFar
     ? `Hoy sí merece la pena desplazarse: en <strong>${esc(bestFar.spot.name)}</strong> hay mejores condiciones (${v3Rng(bestFar.h?.surf)} de ola y viento ${esc(bestFar.windType || bestFar.windDir || '')}) que en la zona local (${bestLocal ? v3Rng(bestLocal.h?.surf) : 'Sin dato'} en ${esc(bestLocal?.spot?.name || '')}).`
     : `Hoy <strong>no compensa alejarse</strong> de la zona de Castellón. Las mejores condiciones de la costa están concentradas en los spots locales (encabezados por <strong>${esc(bestLocal?.spot?.name || 'Castellón')}</strong> con ${bestLocal ? v3Rng(bestLocal.h?.surf) : 'Sin dato'}).`;
 
   const refPos = nowRefPos();
   const distRef = (s) => { const d = distanceTo(s, refPos); return Number.isFinite(d) ? d : null; };
   const sortKey = localStorage.getItem('now_sort') || 'best';
-  let sorted = [...SPOTS];
-  if (sortKey === 'near') sorted.sort((a, b) => (distRef(a) ?? 1e9) - (distRef(b) ?? 1e9));
-  else if (sortKey === 'fav') sorted = sorted.filter((s) => favs.has(s.id)).sort((a, b) => getSpotNowData(b, fc).score - getSpotNowData(a, fc).score);
-  else sorted.sort((a, b) => getSpotNowData(b, fc).score - getSpotNowData(a, fc).score);
-  const carouselSpots = sorted.slice(0, 8);
+  const sorted = [...nowLocal, ...nowFar]
+    .filter((d) => sortKey !== 'fav' || favs.has(d.spot.id))
+    .sort((a, b) => sortKey === 'near' ? distRef(a.spot) - distRef(b.spot) : b.score - a.score)
+    .map((d) => d.spot);
 
   const heroHours = heroSpot ? (fc?.spots?.[heroSpot.spot.id]?.hours || []) : [];
   const heroIdx = heroHours.length ? nowIndex(heroHours) : -1;
   const next24 = heroIdx >= 0 ? heroHours.slice(heroIdx, heroIdx + 24) : [];
+  const localCard = ({ spot, h, hasCam, hasRewind, recomendacion }) => {
+    const url = '#/spot/' + encodeURIComponent(spot.id);
+    return `<div class="v3-local">
+      ${v3SpotCard(spot, fc?.spots?.[spot.id], { distKm: distRef(spot) })}
+      <button class="v3-btn v3-favorite" data-fav="${esc(spot.id)}" aria-label="Favorito ${esc(spot.name)}" aria-pressed="${favs.has(spot.id)}">${ICON.star}</button>
+      <p>${v3Rng(h?.surf)} · ${rnd(h?.swells?.[0]?.t ?? h?.wavePeriod)} s · ${kmh(h?.windSpeed)}</p>
+      <details><summary>Recomendación</summary>${esc(recomendacion)}</details>
+      <div class="v3-local-actions">
+        <a href="${url}">Spot</a>
+        ${hasCam ? `<a href="${url}?ver=camara">Cámara</a>` : ''}
+        ${hasRewind ? `<a href="${url}?ver=rewind">Rewind</a>` : ''}
+        <a href="${url}?ver=horas">Previsión</a>
+      </div>
+    </div>`;
+  };
   const farList = compensaAlejarse && farBetterSpots.length ? farBetterSpots.slice(0, 3) : nowFar.slice(0, 2);
 
   view.innerHTML = `
@@ -713,7 +498,7 @@ function renderAhora() {
     <div class="v3-ahora-head">
       <div>
         <h1 class="v3-title v3-page-title">Ahora en Castellón</h1>
-        <p class="v3-sub">${fc ? `Actualizado ${new Date(fc.fetchedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} · ` : ''}Ordenadas por calidad</p>
+        <p class="v3-sub">${fc ? `Actualizado ${new Date(fc.fetchedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</p>
       </div>
       <label class="now-spot-picker v3-picker">Tu spot
         <select id="home-spot-select" aria-label="Spot de la portada">
@@ -725,8 +510,8 @@ function renderAhora() {
 
     <section class="v3-ahora-spots v3-section" aria-label="Mejores spots ahora">
       <div class="v3-section-head">
-        <h2 class="v3-eyebrow">Ahora mismo</h2>
-        <label class="v3-sort">Ordenar
+        <h2 class="v3-eyebrow">Spots de Castellón</h2>
+        <label class="v3-sort">
           <select id="home-sort-select" aria-label="Ordenar spots">
             <option value="best"${sortKey === 'best' ? ' selected' : ''}>Mejor ahora</option>
             <option value="near"${sortKey === 'near' ? ' selected' : ''}>Cerca de mí</option>
@@ -734,28 +519,28 @@ function renderAhora() {
           </select>
         </label>
       </div>
-      ${carouselSpots.length ? `<div class="v3-carousel">${carouselSpots.map((s) => v3SpotCard(s, fc?.spots?.[s.id], { distKm: distRef(s) })).join('')}</div>` : '<p class="muted">Marca algún spot como favorito para verlo aquí.</p>'}
+      ${sorted.length ? `<div class="v3-carousel">${sorted.map((s) => v3SpotCard(s, fc?.spots?.[s.id], { distKm: distRef(s) })).join('')}</div>` : '<p class="muted">Marca algún spot como favorito para verlo aquí.</p>'}
     </section>
 
     <section class="v3-ahora-hero v3-section" aria-label="Mejor opción local para surfear ahora">
-      ${heroSpot ? renderHeroNowCardV3(heroSpot, !!selectedSpot) : '<p class="muted">Cargando datos de condiciones...</p>'}
+      ${heroSpot ? renderHeroNowCard(heroSpot, !!selectedSpot) : '<p class="muted">Cargando datos de condiciones...</p>'}
     </section>
 
     <section class="v3-ahora-hours v3-section" aria-label="Próximas horas">
-      <div class="v3-section-head"><h2>Próximas horas</h2><a class="v3-link" href="#/spot/${encodeURIComponent(heroSpot?.spot.id || '')}">Ver previsión completa</a></div>
-      <div id="now-bars">${next24.length ? v3Bars24(next24, 0) : '<p class="muted">Cargando la previsión del spot…</p>'}</div>
-      <div id="now-drivers">${next24.length ? v3DriversGrid(next24[0]) : ''}</div>
+      <div class="v3-section-head"><h2>Próximas horas</h2><a class="v3-link" href="#/spot/${encodeURIComponent(heroSpot?.spot.id || '')}?ver=horas">Ver previsión completa</a></div>
+      <div id="now-bars">${next24.length ? '' : '<p class="muted">Cargando la previsión del spot…</p>'}</div>
+      <div id="now-drivers" aria-live="polite"></div>
     </section>
 
     <section class="v3-ahora-others v3-section" aria-label="Otras opciones locales en Castellón">
       <div class="v3-section-head"><h2>Otras opciones en Castellón</h2><span class="faint">Planetario, Voramar, Morro de Gos y El Palaciet</span></div>
-      <div class="v3-carousel">${otherLocal.map((d) => v3SpotCard(d.spot, fc?.spots?.[d.spot.id], { distKm: distRef(d.spot) })).join('')}</div>
+      <div class="v3-carousel">${otherLocal.map(localCard).join('')}</div>
     </section>
 
     <details class="v3-ahora-far v3-section v3-details v3-far-details">
       <summary><span>Si compensa alejarse</span><small class="faint">Peñíscola, Vinaròs y resto de la costa</small></summary>
       <div class="v3-card v3-pad v3-note" style="margin-top:10px">${alejarseExplicacion}</div>
-      <div class="v3-carousel">${farList.map((d) => v3SpotCard(d.spot, fc?.spots?.[d.spot.id], { distKm: distRef(d.spot) })).join('')}</div>
+      <div class="v3-carousel">${farList.map(localCard).join('')}</div>
     </details>
 
     <details class="v3-section v3-aemet-details">
@@ -796,9 +581,7 @@ function renderAhora() {
       heroCamTarget.dataset.fallback = 'aemet';
       stopCam(heroCamTarget);
       heroCamTarget.style.display = 'none';
-      const det = view.querySelector('.v3-aemet-details');
-      if (det) det.open = true;
-      toast('Cámara no disponible. Muestra el mapa AEMET abajo.');
+      toast('Cámara no disponible. Puedes consultar el mapa AEMET abajo.');
     };
     if (cam) {
       const observer = new MutationObserver(() => {
@@ -831,28 +614,7 @@ function renderAhora() {
     } else route();
   });
 
-  let nowSel = 0;
-  const paintNowBars = () => {
-    if (nowSel < 0 || nowSel >= next24.length) nowSel = 0;
-    const barsEl = view.querySelector('#now-bars');
-    if (barsEl) barsEl.innerHTML = v3Bars24(next24, nowSel);
-    const drv = view.querySelector('#now-drivers');
-    if (drv) drv.innerHTML = v3DriversGrid(next24[nowSel]);
-    bindNowBars();
-  };
-  const bindNowBars = () => {
-    view.querySelectorAll('#now-bars [data-bar]').forEach((b) => {
-      b.addEventListener('click', () => { nowSel = +b.dataset.bar; paintNowBars(); });
-      b.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        e.preventDefault();
-        nowSel = Math.max(0, Math.min(next24.length - 1, nowSel + (e.key === 'ArrowRight' ? 1 : -1)));
-        paintNowBars();
-        view.querySelector(`#now-bars [data-bar="${nowSel}"]`)?.focus();
-      });
-    });
-  };
-  bindNowBars();
+  if (next24.length) bindHours('now', next24, 0);
   bindFavs();
   initAemetMapWidget();
 }
@@ -1248,9 +1010,15 @@ function bindFavs() {
   view.querySelectorAll('[data-fav]').forEach((b) => b.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
     toggleFav(b.dataset.fav);
-    b.classList.toggle('on', favs.has(b.dataset.fav));
+    view.querySelectorAll('[data-fav]').forEach((button) => {
+      const active = favs.has(button.dataset.fav);
+      button.classList.toggle('on', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
     toast(favs.has(b.dataset.fav) ? 'Añadido a favoritos' : 'Quitado de favoritos');
-    if (state.zone === 'fav' && !location.hash.startsWith('#/spot')) renderPrevision();
+    if (view.querySelector('.v3-ahora')) {
+      if ($('#home-sort-select').value === 'fav') route();
+    } else if (state.zone === 'fav' && !location.hash.startsWith('#/spot')) renderPrevision();
   }));
 }
 
@@ -1370,7 +1138,9 @@ function bindClips(spot, camEl, showCam) {
       return;
     }
     status.textContent = '';
+    view.querySelector('[data-tab=ahora]').click();
     playClip(camEl, clip);
+    camEl.scrollIntoView({ block: 'center' });
     view.querySelectorAll('[data-clip]').forEach((x) => x.classList.remove('on'));
     $('#live-cam').hidden = false; record.hidden = true; $('#cam-ext-btn')?.remove();
     const info = $('#clip-info'), p = clip.prevision || {};
@@ -1643,310 +1413,15 @@ function renderSessionEvidence(spot, h) {
     </div>`;
 }
 
-// ---------- Página de spot ----------
-function renderSpotLegacy(id) {
-  const spot = SPOTS.find((s) => s.id === id);
-  if (!spot) { location.hash = '#/prevision'; return; }
-  if (state.spotId !== id) { state.dayIdx = 0; state.camIdx = 0; state.spotId = id; state.tab = 'ahora'; state.rewindMonth = null; state.rewindDay = null; state.rewindCalendarOpen = null; state.rewindStripOpen = false; }
-  renderQuickSpots();
-  document.title = `${spot.name} · MeteoSurf_Cs`;
-  const f = state.fc?.spots[id];
-  const cams = camsForSpot(spot);
-  const ni = f ? nowIndex(f.hours) : 0;
-  const h = f?.hours[ni];
-  let bestDayIdx = 0;
-  if (f) {
-    let maxR = -1;
-    f.days.forEach((d, i) => { if (d.rating != null && d.rating > maxR) { maxR = d.rating; bestDayIdx = i; } });
-  }
-  
-  const isSwellOpt = h && h.swells[0] && (() => {
-    let a = norm360(spot.swellWindow[0]), b = norm360(spot.swellWindow[1]), d = norm360(h.swells[0].dir);
-    return a <= b ? (d >= a && d <= b) : (d >= a || d <= b);
-  })();
-  const isWindOpt = h && (h.wind.key === 'offshore' || h.wind.key === 'crossoff');
-
-  view.innerHTML = `
-    <a class="back" href="#/prevision">${ICON.back} Costa de Castellón</a>
-    <div class="spot-head">
-      ${spot.photo?.thumb ? `<button class="spot-thumb" data-tab="fotos" aria-label="Ver fotos de ${esc(spot.name)}"><img src="${esc(miniatura(spot.photo.thumb, 250))}" alt="Fotografía del spot ${esc(spot.name)}"></button>` : ''}
-      <div class="sh-txt"><h1>${esc(spot.name)}</h1><div class="sub">${esc(spot.zoneName)}</div></div>
-      ${h ? `<span class="rating-pill ${ratingCls(h.rating)}">${ratingLabel(h.rating)}</span>` : ''}
-      <button class="fav-btn ${favs.has(id) ? 'on' : ''}" data-fav="${esc(id)}" style="background:var(--surface-2);color:var(--text-2)" aria-label="Favorito">${ICON.star}</button>
-    </div>
-    <nav class="subnav tabs" role="tablist" aria-label="Secciones del spot">
-      <button role="tab" data-tab="ahora">Ahora</button><button role="tab" data-tab="horas">Horas</button><button role="tab" data-tab="dias">16 días</button><button role="tab" data-tab="fotos">Fotos</button><button role="tab" data-tab="spot">Spot</button>
-    </nav>
-    <div class="spot-layout">
-      <div class="a-cam" data-panel="ahora">
-        <div class="cam" id="cam"></div>
-        ${cams.length > 1 ? `<div class="cam-switch">${cams.map((c, i) => `<button data-cam="${i}" class="${i === state.camIdx ? 'on' : ''}">${ICON.cam} ${esc(c.short || c.name)}</button>`).join('')}</div>` : ''}
-        <div class="cam-source" id="cam-source"></div>
-        <div class="cam-actions"><button id="rewind-toggle" aria-expanded="${state.rewindStripOpen}" aria-controls="rewind-strip">Rewind</button><button id="record-clip" hidden>Grabar clip</button><button id="vigia-ola" hidden aria-pressed="false">Vigilar la ola</button><button id="live-cam" hidden>Volver al directo</button></div>
-        ${renderRewinds(spot)}<div id="clip-info" class="clip-info" hidden></div><p id="record-status" class="record-status" role="status"></p><a id="save-clip" class="save-clip" hidden>Guardar clip</a>
-        <p id="vigia-note" class="vigia-note" hidden></p><a id="save-ola" class="save-clip" hidden>Guardar clip de la ola</a>
-      </div>
-      <div class="a-now" id="s-ahora" data-panel="ahora">
-        ${h ? nowPanel(spot, f, h) : loadingBlock()}
-        ${h ? humanSummary(spot, h) : ''}
-        ${f && h ? miniHoursStrip(f, h) : ''}
-        <details><summary>Observaciones reales cercanas</summary><div data-realtime-spot="${esc(id)}">${realtimeCard(spot)}</div></details>
-      </div>
-      <div class="a-fc" data-panel="horas">
-        ${f ? `
-        <div class="section-title" id="s-prevision">Previsión por horas</div>
-        <div class="days">${f.days.map((d, i) => `<button class="day ${i === state.dayIdx ? 'on' : ''} ${goodDay(d) ? `good-day ${ratingCls(d.rating)}` : ''}" data-day="${i}">
-          ${i === bestDayIdx ? '<span class="day-badge-watch">MEJOR</span>' : ''}
-          <div class="dn">${dayName(d.date, i)}</div><div class="dd">${dayShort(d.date)}</div>
-          ${goodDay(d) ? `<span class="good-day-label">${goodLabel(d.rating)}</span>` : ''}<div class="dh num">${range({ min: d.surfMin, max: d.surfMax })}<small> m</small></div><span class="rating-pill ${ratingCls(d.rating)}">${ratingLabel(d.rating)}</span>
-          <div class="rating-bar ${ratingCls(d.rating)}"></div></button>`).join('')}</div>
-        <div class="card pad chart-wrap" style="margin-top:10px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-            <b id="chart-title"></b><span class="faint" style="font-size:12px">Altura en rompiente (m) · color = calidad · flechas = viento</span></div>
-          <div id="chart"></div>
-          <div id="forecast-rewind"></div>
-        </div>
-        <h3>Viento por horas · km/h</h3><div id="wind-chart"></div><h3>Marea · nivel del mar</h3><div class="tide" id="tide"></div>
-        <div class="section-title" style="margin-top:24px">Tabla horaria detallada</div>
-        <div class="ftable-wrap hourly-table hourly-scroll spot-hours" id="ftable"></div>
-` : loadingBlock()}
-      </div>
-      <div class="a-dias" data-panel="dias">
-        ${f ? `<div class="section-title" id="s-tendencia">Tendencia · días 5 a 16<span class="spacer"></span><span class="faint" style="text-transform:none;letter-spacing:0;font-weight:600">fiabilidad decreciente</span></div>
-        <div class="card" id="longrange"></div>` : loadingBlock()}
-      </div>
-      <div class="a-fotos" data-panel="fotos"><div id="galeria" class="galeria"><div class="skeleton" style="height:160px"></div></div></div>
-      <div class="a-side" id="s-spot" data-panel="spot">
-        <div class="section-title">Ficha del spot</div>
-        <div class="card pad">
-          <p style="margin:0 0 12px">${esc(spot.desc)}</p>
-          <div class="facts">
-            <div><div class="k">Fondo</div><div class="v">${esc(spot.bottom)}</div></div>
-            <div><div class="k">Nivel</div><div class="v">${esc(spot.level)}</div></div>
-            <div><div class="k">Mejor marea</div><div class="v">${esc(spot.bestTide)}</div></div>
-            <div><div class="k">Mejor mar</div><div class="v">${esc(spot.bestSwell)}</div></div>
-            <div><div class="k">Mejor viento</div><div class="v">${esc(spot.bestWind)}</div></div>
-            <div><div class="k">Peligros</div><div class="v">${esc(spot.hazards)}</div></div>
-          </div>
-          <div style="margin-top:12px;font-size:13px"><a href="https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lon}" target="_blank" rel="noopener">Cómo llegar</a></div>
-        </div>
-        ${renderSimilarConditions(spot, h)}
-        ${renderSessionEvidence(spot, h)}
-        <div id="spot-report" style="margin-top:12px"><div class="skeleton" style="height:56px"></div></div>
-        <h2>Spots cercanos</h2><div class="nearby">${nearbySpots(spot)}</div><div class="section-title">Orientación y condiciones ideales</div>
-        <div class="card pad compass-card">
-          ${compassSVG(spot, { swellDir: h?.swells[0]?.dir, windDir: h?.windDir })}
-          <div class="legend">
-            <div class="match-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-              ${isSwellOpt ? '<span class="chip-match on">Mar dentro de ventana</span>' : '<span class="chip-match off">Mar fuera de ventana</span>'}
-              ${isWindOpt ? '<span class="chip-match on">Viento terral</span>' : ''}
-            </div>
-            <div><i style="background:rgba(0,163,196,.6)"></i>Mar útil: ${compass(spot.swellWindow[0])} a ${compass(spot.swellWindow[1])} (${Math.round(norm360(spot.swellWindow[0]))}°–${Math.round(norm360(spot.swellWindow[1]))}°)</div>
-            <div><i style="background:rgba(26,214,76,.6)"></i>Terral: ${compass(spot.facing + 135)} a ${compass(spot.facing + 225)}</div>
-            <div><i style="background:#00d1ff;border-radius:50%"></i>Centro: punto de datos del oleaje (mar adentro)</div>
-            <div><i style="background:#ffd23f;border-radius:50%"></i>Rompiente, mira al ${compass(spot.facing)}</div>
-            <div><i style="background:#314ee6"></i>Mar de fondo ahora</div>
-            <div><i style="background:#ff8a00"></i>Viento ahora</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    ${footer()}`;
-
-  // Pestañas: solo se ve una sección a la vez, así casi no hay que hacer scroll.
-  const irTab = (t) => {
-    state.tab = t;
-    view.querySelectorAll('[data-panel]').forEach((el) => el.classList.toggle('en-tab', el.dataset.panel === t));
-    view.querySelectorAll('.tabs [data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    const curF = f || state.fc?.spots[id];
-    if (t === 'horas' && curF) drawDay(spot, curF);
-    if (t !== 'ahora') { stopCam($('#cam')); pararVigia?.(); } else if (!$('#cam')?.dataset.cameraType) showCam();
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  };
-  const onForecastReady = () => {
-    const curF = state.fc?.spots[id];
-    if (curF && state.tab === 'horas') drawDay(spot, curF);
-  };
-  window.addEventListener('forecast:ready', onForecastReady, { once: true });
-  view.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => irTab(b.dataset.tab)));
-  view.querySelectorAll('[data-goto-tab]').forEach((b) => b.addEventListener('click', () => irTab(b.dataset.gotoTab)));
-  fotosDe(spot).then((lista) => {
-    const g = $('#galeria');
-    if (!g) return;
-    g.innerHTML = lista.length
-      ? lista.map((p, i) => `<button type="button" class="galeria-foto" data-foto="${i}"><img src="${esc(miniatura(p.thumb, 330))}" alt="${esc(p.title || spot.name)}" loading="lazy"><span>${esc(p.title || '')}</span></button>`).join('') + '<p class="galeria-nota">Fotos de Wikimedia Commons (licencias abiertas). Toca una para verla en grande.</p>'
-      : '<p class="muted">Aún no hay fotos de este spot.</p>';
-    g.querySelectorAll('[data-foto]').forEach((b) => b.addEventListener('click', () => abrirVisor(lista, +b.dataset.foto)));
-  });
-  if (f) {
-    $('#longrange').innerHTML = longRange(f);
-    assistant().then((ai) => { const el = $('#spot-report'); if (el && ai) el.innerHTML = reportBox(ai, [spot], ai.spotReport(f)); })
-      .catch(() => { $('#spot-report')?.remove(); });
-  } else $('#spot-report')?.remove();
-
-  const camEl = $('#cam');
-  const showCam = () => {
-    $('#clip-info').hidden = true;
-    $('#record-status').textContent = '';
-    $('#live-cam').hidden = true;
-    view.querySelectorAll('[data-clip]').forEach((b) => b.classList.remove('on'));
-    pararVigia();
-    const cam = cams[state.camIdx];
-    const enDirecto = () => cam?.embedType === 'hls' && estadoStream(cam).ok;
-    // Grabar el directo clásico necesita `captureStream`, que Safari de iOS no
-    // tiene; la vigía no, porque codifica con WebCodecs. Por eso se(hidden)por
-    // separado: en un iPhone sin `captureStream` sigue habiendo botón de vigía.
-    $('#record-clip').hidden = !enDirecto()
-      || !HTMLVideoElement.prototype.captureStream || !window.MediaRecorder;
-    $('#vigia-ola').hidden = !enDirecto();
-    const nota = $('#vigia-note');
-    if (cam?.resolver === 'ipcamlive' && !estadoStream(cam).ok) {
-      nota.hidden = false;
-      nota.textContent = `${esc(estadoStream(cam).motivo)} El reproductor del club sigue disponible.`;
-    } else nota.hidden = true;
-    playCam(camEl, cam);
-    const extBtn = $('#cam-ext-btn');
-    if (extBtn) extBtn.remove();
-    if (cam?.embedType === 'jpg' && cam.pageUrl) {
-      view.querySelector('.cam-actions')?.insertAdjacentHTML('beforeend',
-        `<a id="cam-ext-btn" class="chip" href="${esc(cam.pageUrl)}" target="_blank" rel="noopener">Ver emisión oficial</a>`);
-    }
-    $('#cam-source').innerHTML = cam
-      ? `${esc(cam.name)}${cam.credit ? ` · Imagen: <a href="${esc(cam.pageUrl)}" target="_blank" rel="noopener">${esc(cam.credit)}</a>` : ''}${cam.distanceKm ? ` · a ${cam.distanceKm} km del pico` : ''}`
-      : '';
-  };
-  showCam();
-  bindClips(spot, camEl, showCam);
-  bindVigia(spot, camEl);
-
-  // La vigía se para sola al cambiar de cámara o de spot, para no dejar grabbing
-  // en segundo plano ni dejar el vídeo bloqueado por el `captureStream`.
-  function pararVigia() {
-    if (relojVigia) { clearInterval(relojVigia); relojVigia = null; }
-    vigiaActual?.parar();
-    vigiaActual = null;
-    const b = document.getElementById('vigia-ola');
-    if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = 'Vigilar la ola'; }
-    const g = document.getElementById('save-ola');
-    if (g) g.hidden = true;
-  }
-
-  function bindVigia(spotActual, contEl) {
-    const btn = $('#vigia-ola');
-    if (!btn) return;
-    const status = $('#record-status');
-    const nota = $('#vigia-note');
-    const guardar = $('#save-ola');
-    btn.addEventListener('click', async () => {
-      if (vigiaActual) { pararVigia(); status.textContent = 'Vigía parada.'; return; }
-      const cam = camsForSpot(spotActual)[state.camIdx];
-      if (!estadoStream(cam).ok) {
-        status.textContent = estadoStream(cam).motivo;
-        return;
-      }
-      status.textContent = 'Preparando la grabación…';
-      const vigia = iniciarVigiaOla(contEl, cam, {
-        onOla: (clip) => {
-          status.textContent = `Ola guardada: ${clip.deteccion.motivos}`;
-          if (guardar.dataset.url) URL.revokeObjectURL(guardar.dataset.url);
-          const url = URL.createObjectURL(clip.blob);
-          guardar.dataset.url = url;
-          guardar.href = url;
-          guardar.download = `MeteoSurf_${spotActual.id}_ola_${clip.tMs}.${clip.extension}`;
-          guardar.hidden = false;
-          if (nota) {
-            nota.hidden = false;
-            const ia = clip.deteccion.evidenciaIA;
-            nota.textContent = `Clip de ${clip.segundos} s, con ${clip.segundosPrevio ?? 0} s grabados antes de la detección ` +
-              `(${clip.contenedorUnico ? 'un solo archivo' : 'fragmentos'}, ${Math.round((clip.bytes || 0) / 1024)} kB). ` +
-              (ia ? `El modelo reconoce persona (${ia.persona} %) y tabla (${ia.tabla} %).` : 'Sin confirmación del modelo.');
-          }
-        },
-        onError: (motivo) => { status.textContent = `No se pudo grabar: ${motivo}`; },
-      });
-      if (vigia.motivo) {
-        status.textContent = vigia.motivo;
-        return;
-      }
-      const listo = await vigia.preparar();
-      if (!listo) {
-        status.textContent = vigia.motivo || 'No se pudo preparar la grabación.';
-        return;
-      }
-      vigiaActual = vigia;
-      vigias.set(contEl, vigia);
-      btn.setAttribute('aria-pressed', 'true');
-      btn.textContent = 'Parar la vigía';
-      nota.hidden = false;
-      nota.textContent = (vigia.aviso ? `${vigia.aviso} ` : '')
-        + 'Mirando la rompiente. Los clips solo se guardan en este dispositivo, en cuanto el detector ve a alguien cogiendo una ola.';
-      relojVigia = setInterval(() => {
-        if (!vigiaActual) { clearInterval(relojVigia); relojVigia = null; return; }
-        const e = vigiaActual.estado();
-        const ia = e.evidenciaIA ? ` · modelo ve persona ${e.evidenciaIA.persona} % y tabla ${e.evidenciaIA.tabla} %` : '';
-        status.textContent = `Vigía activa (${e.modo}) · ${Math.round(e.segundos || 0)} s de búfer · ${e.eventos} clip(s)${ia}`;
-      }, 1000);
-    });
-  }
-
-  view.querySelectorAll('[data-cam]').forEach((b) => b.addEventListener('click', () => {
-    state.camIdx = +b.dataset.cam;
-    view.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('on', x === b));
-    showCam();
-  }));
-  view.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
-    state.dayIdx = +b.dataset.day;
-    view.querySelectorAll('[data-day]').forEach((x) => x.classList.toggle('on', x === b));
-    drawDay(spot, f);
-  }));
-  const spotLayout = $('.spot-layout');
-  if (spotLayout) {
-    let touchStart = null;
-    const isScrollableTarget = (target) => target.closest('a, button, input, select, textarea, .days, .chart-wrap, .ftable-wrap');
-    spotLayout.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1 || isScrollableTarget(e.target)) { touchStart = null; return; }
-      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }, { passive: true });
-    spotLayout.addEventListener('touchend', (e) => {
-      if (!touchStart || e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - touchStart.x;
-      const dy = e.changedTouches[0].clientY - touchStart.y;
-      touchStart = null;
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      const spots = favoriteSpots();
-      const current = spots.findIndex((s) => s.id === id);
-      if (current < 0 || spots.length < 2) return;
-      const next = spots[(current + (dx < 0 ? 1 : -1) + spots.length) % spots.length];
-      location.hash = `#/spot/${encodeURIComponent(next.id)}`;
-    }, { passive: true });
-  }
-  bindFavs();
-  if (f) drawDay(spot, f);
-  irTab(state.tab || 'ahora');
-}
-
 // ---------- Ficha v3 del spot ----------
 function spotDaySummary(f, dayIdx, selIdx) {
   const day = f?.days?.[dayIdx];
   if (!day) return 'Sin datos para este día.';
-  const hours = Array.isArray(day.hours) ? day.hours : [];
-  const pool = hours.filter((x) => x && x.rating != null && !isNaN(x.rating));
-  let best = day.best || null;
-  if (!best && pool.length) best = pool.reduce((a, b) => ((b.surf?.mid ?? 0) > (a.surf?.mid ?? 0) ? b : a));
-  const sel = hours[selIdx] || best || null;
-
-  let winTxt = 'Sin dato';
-  if (pool.length) {
-    const daylight = pool.filter((x) => x.hour >= 7 && x.hour <= 20);
-    const dp = daylight.length ? daylight : pool;
-    const maxR = Math.max(...dp.map((x) => x.rating));
-    const firstBest = dp.find((x) => x.rating === maxR);
-    let idx = dp.indexOf(firstBest);
-    let first = idx, last = idx;
-    while (first > 0 && dp[first - 1].rating === maxR) first--;
-    while (last < dp.length - 1 && dp[last + 1].rating === maxR) last++;
-    winTxt = `${String(dp[first].hour).padStart(2, '0')}:00–${String(dp[last].hour + 1).padStart(2, '0')}:00`;
-  }
+  const best = day.best?.rating == null ? null : day.best;
+  const sel = best || day.hours[selIdx];
+  const window = bestWindowToday({ days: [day] });
+  const hour = (n) => String(n).padStart(2, '0') + ':00';
+  const winTxt = window ? hour(window.from) + '–' + hour(window.to) : best ? 'sin tramo favorable' : 'Sin dato';
   const peakHour = best && best.hour != null ? `${String(best.hour).padStart(2, '0')}:00` : 'Sin dato';
   const peakTxt = best ? `${ratingLabel(best.rating)} (${v3Rng(best.surf)})` : 'Sin dato';
   const wN = sel?.windSpeed != null && !isNaN(sel.windSpeed) ? Math.round(sel.windSpeed) : null;
@@ -1991,35 +1466,22 @@ function renderSpot(id) {
   })();
   const isWindOpt = h && (h.wind?.key === 'offshore' || h.wind?.key === 'crossoff');
 
-  let selIdx = 0;
-  const day0 = f?.days?.[state.dayIdx];
-  if (day0?.hours?.length) {
-    if (f.days[0]?.date === day0.date && h?.hour != null) {
-      const k = day0.hours.findIndex((x) => x.hour === h.hour);
-      if (k >= 0) selIdx = k;
-    } else {
-      const b = day0.hours.findIndex((x) => x === day0.best || (day0.best && x.hour === day0.best.hour));
-      if (b >= 0) selIdx = b;
-    }
-  }
-  const dia = f?.days?.[state.dayIdx] || null;
-  const heroFoto = spot.photo?.thumb ? miniatura(spot.photo.thumb, 900) : '';
+  const heroFoto = spot.photo?.thumb ? miniatura(spot.photo.thumb, 960) : '';
   const heroHours = f?.hours || [];
   const heroIdx = heroHours.length ? nowIndex(heroHours) : -1;
   const nowData = { h, windType: WIND_SHORT[h?.wind?.key] || h?.wind?.txt || '', windDir: h?.windDirTxt || '' };
 
   view.innerHTML = `
     <div class="v3-ficha">
-    <a class="back" href="#/prevision">${ICON.back} Costa de Castellón</a>
     <section class="v3-hero v3-spot-hero ${h ? ratingCls(h.rating) : 'r-na'}"${heroFoto ? ` style="background-image:url('${esc(heroFoto)}')"` : ''}>
       <div class="inner">
-        <nav class="v3-crumbs" aria-label="Migas"><a href="#/prevision">Castellón</a><span>›</span><span>${esc(spot.zoneName)}</span><span>›</span><span>${esc(spot.name)}</span></nav>
+        <nav class="v3-crumbs" aria-label="Migas"><a href="#/prevision">${ICON.back} Castellón</a><span>›</span><span>${esc(spot.zoneName)}</span><span>›</span><span>${esc(spot.name)}</span></nav>
         <div class="hero-now-title-row">
           <h1 class="v3-title">${esc(spot.name)}</h1>
           ${v3Badge(h ? h.rating : null)}
         </div>
         <div class="v3-hero-actions">
-          <button class="v3-btn fav-btn ${favs.has(id) ? 'on' : ''}" data-fav="${esc(id)}" aria-label="Favorito" aria-pressed="${favs.has(id)}">${ICON.star} Favorito</button>
+          <button class="v3-btn v3-favorite ${favs.has(id) ? 'on' : ''}" data-fav="${esc(id)}" aria-label="Favorito" aria-pressed="${favs.has(id)}">${ICON.star} Favorito</button>
           <a class="v3-btn" href="https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lon}" target="_blank" rel="noopener">${ICON.car} Cómo llegar</a>
           <button class="v3-btn" type="button" id="share-spot">Compartir</button>
         </div>
@@ -2037,12 +1499,12 @@ function renderSpot(id) {
           <div class="v3-card v3-bars-card">
             <div class="v3-section-head"><h2>Previsión del día</h2><span class="faint" id="spot-day-label"></span></div>
             <div id="spot-bars"></div>
-            <div id="spot-drivers"></div>
+            <div id="spot-drivers" aria-live="polite"></div>
           </div>
           <p class="v3-summary" id="spot-summary"></p>
           <div class="v3-card v3-tide-block" data-ergo="marea" id="spot-tide"></div>
           <details class="v3-details"><summary>Observaciones reales cercanas</summary><div data-realtime-spot="${esc(id)}">${realtimeCard(spot)}</div></details>
-          <details class="v3-details"><summary>Más datos de ahora</summary>${h ? nowPanel(spot, f, h) + humanSummary(spot, h) : loadingBlock()}</details>
+          <details class="v3-details"><summary>Más datos de ahora</summary>${h ? nowPanel(spot, f, h) + humanSummary(spot, h) + miniHoursStrip(f, h) : loadingBlock()}</details>
         </div>` : loadingBlock()}
       </div>
       <div class="a-cam" data-panel="ahora">
@@ -2115,32 +1577,13 @@ function renderSpot(id) {
     ${footer()}
     </div>`;
 
-  let spotSel = selIdx;
-  const curDay = () => f?.days?.[state.dayIdx] || null;
-
-  const bindSpotBars = () => {
-    view.querySelectorAll('#spot-bars [data-bar]').forEach((b) => {
-      b.addEventListener('click', () => { spotSel = +b.dataset.bar; paintSpotSelection(); });
-      b.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        e.preventDefault();
-        const hours = curDay()?.hours || [];
-        spotSel = Math.max(0, Math.min(hours.length - 1, spotSel + (e.key === 'ArrowRight' ? 1 : -1)));
-        paintSpotSelection();
-        view.querySelector(`#spot-bars [data-bar="${spotSel}"]`)?.focus();
-      });
-    });
-  };
-
-  const paintSpotSelection = () => {
-    const day = curDay();
+  const setSpotDay = (i) => {
+    const day = f?.days?.[i];
     if (!day) return;
-    const hours = Array.isArray(day.hours) ? day.hours : [];
-    if (spotSel < 0 || spotSel >= hours.length) spotSel = 0;
-    const barsEl = view.querySelector('#spot-bars');
-    if (barsEl) barsEl.innerHTML = v3Bars24(hours, spotSel);
-    const drv = view.querySelector('#spot-drivers');
-    if (drv) drv.innerHTML = v3DriversGrid(hours[spotSel]);
+    state.dayIdx = i;
+    const target = i === 0 ? h : day.best;
+    const spotSel = Math.max(0, day.hours.findIndex((x) => x.hour === target?.hour));
+    bindHours('spot', day.hours, spotSel);
     const label = view.querySelector('#spot-day-label');
     if (label) label.textContent = `${dayName(day.date, state.dayIdx)} ${dayShort(day.date)}`;
     const sum = view.querySelector('#spot-summary');
@@ -2153,22 +1596,7 @@ function renderSpot(id) {
       b.setAttribute('aria-pressed', String(on));
       if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(on));
     });
-    bindSpotBars();
-  };
-
-  const setSpotDay = (i) => {
-    state.dayIdx = i;
-    const day = curDay();
-    const hours = Array.isArray(day?.hours) ? day.hours : [];
-    if (day && f?.days?.[0]?.date === day.date && h?.hour != null) {
-      const k = hours.findIndex((x) => x.hour === h.hour);
-      spotSel = k >= 0 ? k : 0;
-    } else if (day) {
-      const b = hours.findIndex((x) => x === day.best || (day.best && x.hour === day.best.hour));
-      spotSel = b >= 0 ? b : 0;
-    }
-    paintSpotSelection();
-    if (state.tab === 'horas' && f) drawDay(spot, f);
+    drawDay(spot, f);
   };
 
   const irTab = (t) => {
@@ -2180,11 +1608,6 @@ function renderSpot(id) {
     if (t !== 'ahora') { stopCam($('#cam')); pararVigia?.(); } else if (!$('#cam')?.dataset.cameraType) showCam();
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  const onForecastReady = () => {
-    const curF = state.fc?.spots[id];
-    if (curF && state.tab === 'horas') drawDay(spot, curF);
-  };
-  window.addEventListener('forecast:ready', onForecastReady, { once: true });
   view.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => irTab(b.dataset.tab)));
   view.querySelectorAll('[data-goto-tab]').forEach((b) => b.addEventListener('click', () => irTab(b.dataset.gotoTab)));
 
@@ -2241,7 +1664,6 @@ function renderSpot(id) {
       ? `${esc(cam.name)}${cam.credit ? ` · Imagen: <a href="${esc(cam.pageUrl)}" target="_blank" rel="noopener">${esc(cam.credit)}</a>` : ''}${cam.distanceKm ? ` · a ${cam.distanceKm} km del pico` : ''}`
       : '';
   };
-  showCam();
   bindClips(spot, camEl, showCam);
   bindVigia(spot, camEl);
 
@@ -2322,10 +1744,15 @@ function renderSpot(id) {
     }, { passive: true });
     spotLayout.addEventListener('touchend', (e) => {
       if (!touchStart || e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - touchStart.x;
+      const touchStartX = touchStart.x;
+      const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStart.y;
       touchStart = null;
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (dx > 0 && touchStartX < 32) {
+        location.hash = '#/prevision';
+        return;
+      }
       const spots = favoriteSpots();
       const current = spots.findIndex((s) => s.id === id);
       if (current < 0 || spots.length < 2) return;
@@ -2334,10 +1761,15 @@ function renderSpot(id) {
     }, { passive: true });
   }
 
-  paintSpotSelection();
+  setSpotDay(state.dayIdx);
   bindFavs();
-  if (f) drawDay(spot, f);
-  irTab(state.tab || 'ahora');
+  const destination = new URLSearchParams(location.hash.split('?')[1]).get('ver');
+  irTab(destination === 'horas' ? 'horas' : state.tab || 'ahora');
+  if (destination === 'rewind' && $('#rewind-strip').hidden) $('#rewind-toggle').click();
+  if (destination === 'camara' || destination === 'rewind' || state.rewindStripOpen) {
+    camEl.scrollIntoView({ block: 'center' });
+  }
+  if (destination && f) history.replaceState(null, '', location.hash.split('?')[0]);
 }
 
 function loadingBlock() { return '<div class="banner">La previsión todavía no está disponible. Puedes consultar las cámaras y los clips guardados.</div>'; }
@@ -2371,15 +1803,6 @@ function surfWords(h) {
   if (h < 2) return 'Por encima de la cabeza';
   return 'Doble altura de cabeza';
 }
-function wetsuit(t) {
-  if (t == null) return '';
-  if (t >= 24) return 'Bañador o licra';
-  if (t >= 21) return 'Neopreno corto de 2 mm';
-  if (t >= 18) return 'Neopreno 3/2 mm';
-  if (t >= 15) return 'Neopreno 4/3 mm';
-  return 'Neopreno 5/4 mm y escarpines';
-}
-
 function humanSummary(spot, h) {
   if (!h) return '';
   const r = h.rating ?? 0;
@@ -2468,7 +1891,7 @@ function drawDay(spot, f) {
       const info = $('#clip-info'), p = clip.prevision || {};
       info.hidden = false;
       info.innerHTML = `<b>Rewind histórico similar</b><p>${m(p.altura)} m · ${rnd(p.periodo)} s · viento ${kmh(p.viento)} ${esc(p.vientoDireccionTxt || '')}</p><a href="${esc(clip.url)}" target="_blank" rel="noopener" download>Descargar vídeo</a>`;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('#cam').scrollIntoView({ block: 'center' });
     }));
   }
   // Centrar la columna de la hora actual sin mover la página

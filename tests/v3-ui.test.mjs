@@ -73,3 +73,11 @@ test('resto de helpers no generan undefined, NaN ni null', () => {
   assert.match(spotCard(spot, f, { distKm: 3.2 }), /v3-spotcard/);
   assert.equal((bars24(f.days[0].hours, 0).match(/data-bar=/g) || []).length, 24);
 });
+
+test('la hora elegida conserva la nota cero y el tramo de tres horas', () => {
+  const hour = { hour: 10, rating: 0 };
+  assert.match(stripHours([{ hour: 9, rating: 0 }], { nowIdx: 10 }), /r0 is-now/);
+  assert.match(driversGrid(hour), /10:00.*r0.*Plato/);
+  assert.match(bars24([hour], 0), /aria-pressed="true" aria-label="10:00, Plato"/);
+  assert.doesNotMatch(driversGrid({ hour: 0, rating: null }), /Plato|undefined|NaN/);
+});

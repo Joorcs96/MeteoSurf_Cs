@@ -19,13 +19,13 @@ const fmt1 = (v) => {
   return n == null ? NA : n.toFixed(1).replace('.', ',');
 };
 
-const fmtRange = (surf) => {
+export const fmtRange = (surf) => {
   const a = finiteNum(surf?.min);
   const b = finiteNum(surf?.max);
   if (a == null || b == null) return NA;
   const lo = Math.max(0, Math.round(a * 10) / 10);
   const hi = Math.round(b * 10) / 10;
-  if (hi < 0.2) return '0–0,2';
+  if (hi < 0.2) return '0,0–0,2';
   const loTxt = lo.toFixed(1).replace('.', ',');
   const hiTxt = hi.toFixed(1).replace('.', ',');
   return lo === hi ? loTxt : `${loTxt}–${hiTxt}`;
@@ -48,7 +48,7 @@ function safeNowIndex(hours) {
   try { return nowIndex(hours); } catch { return 0; }
 }
 
-function wetsuit(t) {
+export function wetsuit(t) {
   if (t == null) return '';
   if (t >= 24) return 'Bañador o licra';
   if (t >= 21) return 'Neopreno corto de 2 mm';
@@ -96,7 +96,7 @@ export function stripHours(hours, { step = 3, nowIdx = null } = {}) {
     const hour = k * safeStep;
     const h = list.find((x) => x && finiteNum(x.hour) === hour);
     const r = ratingInt(h?.rating);
-    const isNow = nowHour != null && hour === nowHour;
+    const isNow = nowHour != null && hour <= nowHour && nowHour < hour + safeStep;
     const bar = r == null
       ? '<i class="is-na"></i>'
       : `<i class="${ratingCls(r)}${isNow ? ' is-now' : ''}"></i>`;
@@ -181,9 +181,9 @@ export function bars24(hours, selIdx = -1) {
     const label = r == null ? 'Sin datos' : ratingLabel(r);
     const height = r == null ? 10 : Math.round(20 + (r / 7) * 80);
     bars += `<button type="button" data-bar="${i}" aria-pressed="${i === sel}" aria-label="${String(hour).padStart(2, '0')}:00, ${escHtml(label)}"><i class="${ratingCls(r)}" style="height:${height}%"></i></button>`;
-    axis += `<span>${i % 3 === 0 ? String(hour).padStart(2, '0') : ''}</span>`;
+    axis += `<span>${String(hour).padStart(2, '0') + 'h'}</span>`;
   }
-  return `<div class="v3-bars" style="--n:24" role="group" aria-label="Nota por horas">${bars}</div><div class="v3-bars-axis" style="--n:24" aria-hidden="true">${axis}</div>`;
+  return `<div class="v3-hour-scroll"><div class="v3-bars" style="--n:24" role="group" aria-label="Nota por horas">${bars}</div><div class="v3-bars-axis" style="--n:24" aria-hidden="true">${axis}</div></div>`;
 }
 
 // Qué explica la nota de una hora concreta.
@@ -193,7 +193,7 @@ export function driversGrid(hour) {
 
   const wN = finiteNum(h?.windSpeed);
   const windTxt = wN == null ? NA : `${Math.round(wN)} km/h`;
-  const windLabel = h?.wind?.label || '';
+  const windLabel = h?.wind?.label || h?.wind?.txt || '';
   const windDirTxt = h?.windDirTxt || (h?.windDir != null && finiteNum(h.windDir) != null ? compass(h.windDir) : '');
   const windNote = [windLabel, windDirTxt].filter(Boolean).join(' · ');
 
@@ -218,7 +218,8 @@ export function driversGrid(hour) {
   const item = (label, value, note = '') =>
     `<div class="v3-driver"><span class="v3-eyebrow">${escHtml(label)}</span><strong>${escHtml(value)}</strong>${note ? `<span class="note">${escHtml(note)}</span>` : ''}</div>`;
 
-  return `<div class="v3-drivers" aria-label="Qué explica la nota">
+  const time = finiteNum(h?.hour);
+  return `<div class="v3-explanation"><b>Qué explica la nota</b><span>${time == null ? NA : String(time).padStart(2, '0') + ':00'}</span>${badge(h?.rating)}</div><div class="v3-drivers" aria-label="Qué explica la nota">
     ${item('Ola', surfTxt)}
     ${item('Viento', windTxt, windNote)}
     ${item('Marea', tideTxt)}
@@ -277,7 +278,7 @@ export function faqSpot(spot, f) {
     como = parts.length ? parts.join(' · ') : 'Sin dato';
   }
 
-  const best = day ? pickBest(day.hours) || day.best : null;
+  const best = day?.best?.rating != null ? day.best : pickBest(day?.hours);
   let mejor;
   if (best) {
     const r = ratingInt(best.rating);

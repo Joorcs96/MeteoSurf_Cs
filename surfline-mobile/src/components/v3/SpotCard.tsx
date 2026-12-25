@@ -9,7 +9,7 @@ export function SpotCard({
   spot, stars, distanceKm, slots, onPress,
 }: {
   spot: Spot;
-  stars: number;
+  stars: number | null;
   distanceKm?: number;
   slots: { hourLabel: string; stars: number | null; isNow?: boolean }[];
   onPress: () => void;
@@ -20,7 +20,7 @@ export function SpotCard({
       <ImageBackground source={spot.photo?.thumb ? { uri: spot.photo.thumb } : undefined} style={[styles.photo, { backgroundColor: theme.surface3 }]} imageStyle={styles.photoImg}>
         <View style={styles.photoOverlay} />
         {distanceKm != null && distanceKm > 0 ? (
-          <View style={styles.dist}><Text style={styles.distText}>{distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km</Text></View>
+          <View style={styles.dist}><Text style={styles.distText}>{distanceKm < 10 ? distanceKm.toFixed(1).replace('.', ',') : Math.round(distanceKm)} km</Text></View>
         ) : null}
         <View style={styles.badgePos}><RatingBadge stars={stars} /></View>
         <View style={styles.nameBox}>
@@ -48,4 +48,3 @@ const styles = StyleSheet.create({
   zone: { color: 'rgba(255,255,255,0.85)', fontSize: 10, fontWeight: '700', letterSpacing: 0.8, marginTop: 2 },
   body: { padding: 10 },
 });
-

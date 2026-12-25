@@ -4,7 +4,7 @@
  */
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { getStorage } from '../services/storage/storageAdapter';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 
@@ -47,9 +47,9 @@ export const THEME_DARK: AppTheme = {
   text: '#f3f6fb',
   textSecondary: '#b3bdcc',
   textMuted: '#8592a6',
-  textFaint: '#63728a',
+  textFaint: '#8592a6',
   line: '#233049',
-  lineSubtle: '#1b2840',
+  lineSubtle: '#2e3d5a',
   brand: '#f3f6fb',
   accent: '#34e0c8',
   accentMuted: '#12343a',
@@ -79,7 +79,7 @@ export const THEME_LIGHT: AppTheme = {
   textMuted: '#617089',
   textFaint: '#7a879a',
   line: '#dbe2ec',
-  lineSubtle: '#e7ecf3',
+  lineSubtle: '#c9d3e0',
   brand: '#0c1424',
   accent: '#0a8f86',
   accentMuted: '#dcf4f1',
@@ -99,29 +99,12 @@ export const THEME_LIGHT: AppTheme = {
 };
 
 export const THEME = THEME_DARK;
-export function applyThemeToLegacy(t: AppTheme){ Object.assign(THEME, t); }
-
-export function getRatingColor(stars: number): string {
-  const r = THEME.ratings;
-  if (stars <= 0.2) return r.flat;
-  if (stars < 1.5) return r.vpoor;
-  if (stars < 2.5) return r.poor;
-  if (stars < 3.5) return r.poorfair;
-  if (stars < 4.5) return r.fair;
-  if (stars < 5.5) return r.fairgood;
-  if (stars < 6.5) return r.good;
-  return r.epic;
+export function getRatingColor(score: number | null, theme = THEME) {
+  return score == null ? theme.line : Object.values(theme.ratings)[score] ?? theme.line;
 }
 
-export function getRatingLabel(stars: number): string {
-  if (stars <= 0.2) return 'Plato';
-  if (stars < 1.5) return 'Muy malo';
-  if (stars < 2.5) return 'Malo';
-  if (stars < 3.5) return 'Malo-Regular';
-  if (stars < 4.5) return 'Regular';
-  if (stars < 5.5) return 'Regular-Bueno';
-  if (stars < 6.5) return 'Bueno';
-  return 'Épico';
+export function getRatingLabel(score: number | null) {
+  return score == null ? 'Sin datos' : ['Plato','Muy malo','Malo','Malo-Regular','Regular','Regular-Bueno','Bueno','Épico'][score] ?? 'Sin datos';
 }
 
 const THEME_MODE_KEY = 'meteosurf_theme_mode';
@@ -143,14 +126,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>('dark');
 
   useEffect(() => {
-    getStorage().get(THEME_MODE_KEY).then((v) => {
+    AsyncStorage.getItem(THEME_MODE_KEY).then((v) => {
       if (v === 'light' || v === 'dark' || v === 'system') setModeState(v);
     }).catch(() => {});
   }, []);
 
   const setMode = (m: ThemeMode) => {
     setModeState(m);
-    getStorage().set(THEME_MODE_KEY, m).catch(() => {});
+    AsyncStorage.setItem(THEME_MODE_KEY, m).catch(() => {});
   };
 
   const theme = useMemo(() => {
@@ -158,12 +141,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return mode === 'light' ? THEME_LIGHT : THEME_DARK;
   }, [mode, system]);
 
-  useEffect(()=>{ applyThemeToLegacy(theme); },[theme]);
-  return <ThemeContext.Provider value={{ theme, mode, setMode }}>{children}</ThemeContext.Provider>;
+  return React.createElement(ThemeContext.Provider, { value: { theme, mode, setMode } }, children);
 }
 
 export function useTheme() {
   return useContext(ThemeContext);
 }
-
-

@@ -2,15 +2,15 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { useTheme, getRatingColor, getRatingLabel } from '../../theme/colors';
 
-export function RatingBadge({ stars, showLabel = true }: { stars: number; showLabel?: boolean }) {
+export function RatingBadge({ stars, showLabel = true }: { stars: number | null; showLabel?: boolean }) {
   const { theme } = useTheme();
-  const color = getRatingColor(stars);
+  const color = getRatingColor(stars, theme);
   const label = getRatingLabel(stars);
-  const textOn = stars >= 3.5 && stars < 6.5 ? '#06101c' : '#fff';
+  const textOn = stars != null && stars > 0 ? '#06101c' : '#fff';
   return (
     <View style={[styles.badge, { backgroundColor: theme.mode === 'dark' ? 'rgba(8,14,26,0.72)' : 'rgba(12,20,36,0.7)' }]}>
       <View style={[styles.num, { backgroundColor: color }]}>
-        <Text style={[styles.numText, { color: textOn }]}>{Math.round(stars)}</Text>
+        <Text style={[styles.numText, { color: textOn }]}>{stars ?? '–'}</Text>
       </View>
       {showLabel ? <Text style={styles.label} numberOfLines={1}>{label}</Text> : null}
     </View>

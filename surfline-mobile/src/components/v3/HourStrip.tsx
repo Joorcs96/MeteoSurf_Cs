@@ -14,7 +14,7 @@ export function HourStrip({ slots }: { slots: Slot[] }) {
             <View
               style={[
                 styles.bar,
-                { backgroundColor: s.stars == null ? theme.surface3 : getRatingColor(s.stars) },
+                { backgroundColor: s.stars == null ? theme.surface3 : getRatingColor(s.stars, theme) },
                 s.isNow ? { borderWidth: 2, borderColor: theme.text } : null,
               ]}
             />

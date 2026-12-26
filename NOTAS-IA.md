@@ -7,7 +7,7 @@ Resumen vigente (máx. 80 líneas). El detalle completo de cada tema está en `d
 - Sin build: `index.html`, `css/`, `js/`, `sw.js`, `webcams.json`. Al cambiar js/css, subir la versión de `CACHE` en `sw.js`.
 - App móvil en `surfline-mobile/` (Expo 58), reloj en `meteosurf-wearos/`, avisos push en `worker/` (Cloudflare).
 - Local: `python -m http.server 8765`. Temporales y capturas en `C:/Users/Jordi/orca/90_TEMPORAL/meteosurf/`.
-- `main` recibe commits automáticos cada hora: `git fetch` antes de todo y nunca reescribir su historial.
+- `main` recibe commits automáticos cada hora: trabajar en rama propia, `git fetch` antes de todo y nunca reescribir su historial.
 
 ## Pruebas (CI: `.github/workflows/pruebas.yml`, en cada PR y en `main`)
 - Web: `node --test tests/jornada.test.mjs`, `node js/test_notificaciones.mjs`, `node scripts/test_calibracion.mjs`, cada `tools/test_*.js` y `node tools/simulacion-12m/verificar-resultados.mjs` (reescribe fechas en dos JSON: `git restore tools/simulacion-12m`).
@@ -26,7 +26,7 @@ Resumen vigente (máx. 80 líneas). El detalle completo de cada tema está en `d
 - Como Surfline, con los spots de Castellón; móvil primero, profesional, directo, poco texto. Sin emojis ni símbolos tipo check en la web.
 - Planetario es el spot por defecto (39.9784738, 0.0265750, junto al dique norte).
 - Escala mediterránea: 0,5-0,7 m con poco viento ya es buen baño; periodo 4-6 s es normal.
-- Cada cambio verificado en móvil y escritorio se publica en `main`; lo que no esté listo se queda en su rama.
+- Cada cambio verificado en móvil y escritorio se publica en `main` mediante PR/merge, nunca commit directo; lo que no esté listo se queda en su rama.
 - Cámaras: cero gasto de IA y cero procesos en el portátil.
 
 ## Previsión y calidad
@@ -55,7 +55,6 @@ Resumen vigente (máx. 80 líneas). El detalle completo de cada tema está en `d
 - `main` fue pisado una vez por fusiones viejas: tras fusionar, pasar siempre `scripts/test_calibracion.mjs`.
 
 ## Normas de trabajo
-- 3 fallos seguidos de la misma prueba: parar, volver al último commit bueno y anotar en `DUDAS.md`.
 - Revisar tildes en los textos visibles antes de publicar.
 
 ## Pendiente de Jordi

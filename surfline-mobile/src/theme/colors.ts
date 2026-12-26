@@ -1,70 +1,166 @@
-/**
- * colors.ts — Paleta oficial de diseño de MeteoSurf_Cs
- * Extraída directamente de css/app.css para paridad visual 100% idéntica a la web.
+﻿/**
+ * Paleta v3 MeteoSurf Cs (azul marino + aguamarina). Oscuro por defecto.
+ * Mantiene nombres de clave existentes para no romper imports.
  */
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useColorScheme } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const THEME = {
-  // Fondos y superficies
-  bg: '#151719',
-  surface: '#151719',
-  surface2: '#22262a',
-  surface3: '#2a3036',
-  
-  // Textos
-  text: '#f2f3f4',
-  textSecondary: '#c4c9ce',
-  textMuted: '#a9b1b9',
-  textFaint: '#636c76',
-  
-  // Bordes y separadores
-  line: '#363c42',
-  lineSubtle: '#282d33',
-  
-  // Marca y acentos
-  brand: '#f2f3f4',
-  accent: '#38bdf8', // Azul cian Mediterráneo
-  accentMuted: '#0284c7',
-  danger: '#e11d48',
-  
-  // Escala de calidad de olas (Mediterráneo)
+export type ThemeMode = 'dark' | 'light' | 'system';
+
+export interface AppTheme {
+  mode: 'dark' | 'light';
+  bg: string;
+  surface: string;
+  surface2: string;
+  surface3: string;
+  text: string;
+  textSecondary: string;
+  textMuted: string;
+  textFaint: string;
+  line: string;
+  lineSubtle: string;
+  brand: string;
+  accent: string;
+  accentMuted: string;
+  danger: string;
+  heroOverlay: [string, string, string];
   ratings: {
-    flat: '#c3cad3',     // 0: Plato
-    vpoor: '#f4496d',    // 1: Muy malo
-    poor: '#ff9500',     // 2: Malo
-    poorfair: '#ffcd1e', // 3: Regular-bajo
-    fair: '#0bd674',     // 4: Regular
-    fairgood: '#009371', // 5: Bueno
-    good: '#6851f4',     // 6: Muy bueno
-    epic: '#5c00d0',     // 7: Épico
-  },
-  
-  // Viento
-  wind: {
-    offshore: '#0bd674', // Terral
-    onshore: '#f4496d',  // De mar
-    cross: '#ff9500',    // Cruzado
-    glassy: '#38bdf8',   // Calma
-  }
-} as const;
-
-export function getRatingColor(stars: number): string {
-  if (stars <= 0.2) return THEME.ratings.flat;
-  if (stars < 1.5) return THEME.ratings.vpoor;
-  if (stars < 2.5) return THEME.ratings.poor;
-  if (stars < 3.5) return THEME.ratings.poorfair;
-  if (stars < 4.5) return THEME.ratings.fair;
-  if (stars < 5.5) return THEME.ratings.fairgood;
-  if (stars < 6.5) return THEME.ratings.good;
-  return THEME.ratings.epic;
+    flat: string;
+    vpoor: string;
+    poor: string;
+    poorfair: string;
+    fair: string;
+    fairgood: string;
+    good: string;
+    epic: string;
+  };
+  wind: { offshore: string; onshore: string; cross: string; glassy: string };
 }
 
-export function getRatingLabel(stars: number): string {
-  if (stars <= 0.2) return 'Plato';
-  if (stars < 1.5) return 'Muy malo';
-  if (stars < 2.5) return 'Malo';
-  if (stars < 3.5) return 'Regular-bajo';
-  if (stars < 4.5) return 'Regular';
-  if (stars < 5.5) return 'Bueno';
-  if (stars < 6.5) return 'Muy bueno';
-  return 'Épico';
+export const THEME_DARK: AppTheme = {
+  mode: 'dark',
+  bg: '#0b1220',
+  surface: '#111a2b',
+  surface2: '#172236',
+  surface3: '#1f2c44',
+  text: '#f3f6fb',
+  textSecondary: '#b3bdcc',
+  textMuted: '#8592a6',
+  textFaint: '#8592a6',
+  line: '#233049',
+  lineSubtle: '#2e3d5a',
+  brand: '#f3f6fb',
+  accent: '#34e0c8',
+  accentMuted: '#12343a',
+  danger: '#ff6b6b',
+  heroOverlay: ['rgba(11,18,32,0.15)', 'rgba(11,18,32,0.55)', '#0b1220'],
+  ratings: {
+    flat: '#56627a',
+    vpoor: '#ff5470',
+    poor: '#ff8a3d',
+    poorfair: '#ffc53d',
+    fair: '#c8e04a',
+    fairgood: '#5fd97a',
+    good: '#22c3a6',
+    epic: '#a07cff',
+  },
+  wind: { offshore: '#3ddc84', onshore: '#ff6b6b', cross: '#ffb547', glassy: '#6fc3ff' },
+};
+
+export const THEME_LIGHT: AppTheme = {
+  mode: 'light',
+  bg: '#f3f6fa',
+  surface: '#ffffff',
+  surface2: '#eef2f7',
+  surface3: '#e3e9f1',
+  text: '#0c1424',
+  textSecondary: '#46536a',
+  textMuted: '#617089',
+  textFaint: '#7a879a',
+  line: '#dbe2ec',
+  lineSubtle: '#c9d3e0',
+  brand: '#0c1424',
+  accent: '#0a8f86',
+  accentMuted: '#dcf4f1',
+  danger: '#c0352b',
+  heroOverlay: ['rgba(12,20,36,0.05)', 'rgba(12,20,36,0.45)', 'rgba(12,20,36,0.85)'],
+  ratings: {
+    flat: '#b4bdca',
+    vpoor: '#e0334f',
+    poor: '#ec7a26',
+    poorfair: '#e9b21c',
+    fair: '#a6bf22',
+    fairgood: '#3fb35f',
+    good: '#119c84',
+    epic: '#7b5cf0',
+  },
+  wind: { offshore: '#1f8a4c', onshore: '#c0352b', cross: '#a15c00', glassy: '#1f6fb2' },
+};
+
+export const THEME = THEME_DARK;
+
+const RATING_LABELS = ['Plato', 'Muy malo', 'Malo', 'Malo-Regular', 'Regular', 'Regular-Bueno', 'Bueno', 'Épico'] as const;
+
+export function getRatingColor(score: number | null | undefined, theme: AppTheme = THEME): string {
+  if (score == null || !Number.isFinite(score)) return theme.line;
+  const idx = Math.max(0, Math.min(7, Math.round(score)));
+  const palette = [
+    theme.ratings.flat,
+    theme.ratings.vpoor,
+    theme.ratings.poor,
+    theme.ratings.poorfair,
+    theme.ratings.fair,
+    theme.ratings.fairgood,
+    theme.ratings.good,
+    theme.ratings.epic,
+  ];
+  return palette[idx] ?? theme.line;
+}
+
+export function getRatingLabel(score: number | null | undefined): string {
+  if (score == null || !Number.isFinite(score)) return 'Sin datos';
+  const idx = Math.max(0, Math.min(7, Math.round(score)));
+  return RATING_LABELS[idx] ?? 'Sin datos';
+}
+
+const THEME_MODE_KEY = 'meteosurf_theme_mode';
+
+interface ThemeCtx {
+  theme: AppTheme;
+  mode: ThemeMode;
+  setMode: (m: ThemeMode) => void;
+}
+
+const ThemeContext = createContext<ThemeCtx>({
+  theme: THEME_DARK,
+  mode: 'dark',
+  setMode: () => {},
+});
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const system = useColorScheme();
+  const [mode, setModeState] = useState<ThemeMode>('dark');
+
+  useEffect(() => {
+    AsyncStorage.getItem(THEME_MODE_KEY).then((v) => {
+      if (v === 'light' || v === 'dark' || v === 'system') setModeState(v);
+    }).catch(() => {});
+  }, []);
+
+  const setMode = (m: ThemeMode) => {
+    setModeState(m);
+    AsyncStorage.setItem(THEME_MODE_KEY, m).catch(() => {});
+  };
+
+  const theme = useMemo(() => {
+    if (mode === 'system') return system === 'light' ? THEME_LIGHT : THEME_DARK;
+    return mode === 'light' ? THEME_LIGHT : THEME_DARK;
+  }, [mode, system]);
+
+  return React.createElement(ThemeContext.Provider, { value: { theme, mode, setMode } }, children);
+}
+
+export function useTheme() {
+  return useContext(ThemeContext);
 }

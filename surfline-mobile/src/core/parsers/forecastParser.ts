@@ -7,6 +7,11 @@ import { rateWave, SpotRating } from '../physics/waveQuality';
 export interface HourlyForecast {
   time: string; // ISO string o '2026-10-27T10:00'
   hour: number;
+  seaLevel?: number | null;
+  water?: number | null;
+  swell?: number | null;
+  daylight?: boolean;
+  missing?: boolean;
   surfHeight: SurfHeight;
   period: number;
   waveDirection: number;
@@ -39,6 +44,9 @@ export function processSpotForecast(
   spot: Spot,
   marineHourly: {
     time: string[];
+    sea_level_height_msl?: (number | null)[];
+    sea_surface_temperature?: (number | null)[];
+    swell_wave_height?: (number | null)[];
     wave_height: (number | null)[];
     wave_period: (number | null)[];
     wave_direction: (number | null)[];
@@ -97,6 +105,11 @@ export function processSpotForecast(
 
     hours.push({
       time: timeStr,
+      seaLevel: marineHourly.sea_level_height_msl?.[i],
+      water: marineHourly.sea_surface_temperature?.[i],
+      swell: marineHourly.swell_wave_height?.[i],
+      missing: ![marineHourly.wave_height?.[i], marineHourly.wave_period?.[i], marineHourly.wave_direction?.[i],
+        weatherHourly.wind_speed_10m?.[i], weatherHourly.wind_direction_10m?.[i]].every(Number.isFinite),
       hour,
       surfHeight,
       period: t,
@@ -210,12 +223,12 @@ async function fetchJsonWithTimeout(url: string): Promise<any> {
 export async function fetchSpotForecast(spot: Spot): Promise<SpotForecastResult> {
   const marineUrl =
     `https://marine-api.open-meteo.com/v1/marine?latitude=${spot.seaLat}&longitude=${spot.seaLon}` +
-    '&hourly=wave_height,wave_period,wave_direction' +
+    '&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl,sea_surface_temperature,swell_wave_height' +
     '&forecast_days=7&timezone=Europe%2FMadrid&cell_selection=sea';
 
   const weatherUrl =
     `https://api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}` +
-    '&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m' +
+    '&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=sunrise,sunset' +
     '&forecast_days=7&timezone=Europe%2FMadrid&wind_speed_unit=kmh';
 
   const [marine, weather] = await Promise.all([
@@ -227,5 +240,11 @@ export async function fetchSpotForecast(spot: Spot): Promise<SpotForecastResult>
     throw new Error('Respuesta marina sin datos horarios');
   }
 
-  return processSpotForecast(spot, marine.hourly, weather?.hourly ?? {}, false);
+  const result = processSpotForecast(spot, marine.hourly, weather?.hourly ?? {}, false);
+  for (const h of result.hours) {
+    const day = weather?.daily?.time?.indexOf(h.time.slice(0, 10));
+    const end = h.time.slice(0, 11) + String(h.hour + 1).padStart(2, '0') + ':00';
+    h.daylight = h.time >= weather?.daily?.sunrise?.[day] && end <= weather?.daily?.sunset?.[day];
+  }
+  return result;
 }

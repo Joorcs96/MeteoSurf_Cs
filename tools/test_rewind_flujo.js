@@ -87,6 +87,7 @@ function crearApp(catalogo) {
     camsForSpot: null,
     // Ayudas de formato tal cual las usa la web.
     esc: (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+    uAlt: () => 'm',
     m: (v) => (v == null || Number.isNaN(v) ? '–' : Number(v).toFixed(2).replace('.', ',')),
     kmh: (v) => (v == null || Number.isNaN(v) ? '–' : `${Math.round(v)}`),
     rnd: (v) => (v == null || Number.isNaN(v) ? '–' : String(Math.round(v * 10) / 10).replace('.', ',')),

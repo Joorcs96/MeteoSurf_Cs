@@ -1,5 +1,12 @@
 # Tablero de Estado · Surfline Castellón
 
+## 2026-12-25 — Rediseño v3 (web + app Expo estilo propio)
+
+- **Portada, ficha y vistas nuevas v3:** oscuro por defecto (`#0b1220` + `#34e0c8`) con opción claro; portada Ahora, ficha de spot con 24 barras, explicación de la nota y marea; nuevas vistas `Ventanas`, `Equipo`, `Diario`, `Ajustes` y hoja `Más`; mapa con leyenda y hoja de 3 horas; app móvil Expo v3 (`tsc` 0 errores, APK Android release).
+- **Unidades y temas:** soporte de altura (`m`/`ft`), viento (`km/h`/`kn`/`m/s`) y temperatura (`°C`/`°F`) en `js/unidades.js` y en todas las vistas v3 y heredadas (verificado en navegador).
+- **Bug crítico corregido:** faltaba una llave `}` de cierre en `@media (prefers-reduced-motion: reduce)` en `css/v3.css`, que anulaba ~250 líneas de estilos de portada y ficha.
+- **Ergonomía y pruebas:** 3 rondas de simulación (1.000 usuarios / 3 años) bajaron de **593,58** a **3,31 quejas/1.000 sesiones** (0 bajas por molestia, 0 controles `< 36 px`, 0 `overflowX`, 0 errores JS). Informe en `docs/INFORME-ERGONOMIA-V3.md`. Python 160/160 OK (actualizada `test_ui_responsive.py` al héroe v3), Node 33/33 OK, calibración 31/31 OK.
+
 ## 2026-12-24 — Revisión general e integración de ramas
 
 - **Cámaras y Rewind:** al cambiar de cámara mientras cargaba un clip, el vídeo viejo se quedaba en memoria; y si la descarga fallaba no se avisaba. Corregido.

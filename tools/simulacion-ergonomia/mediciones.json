@@ -1,0 +1,1006 @@
+{
+  "fecha": "2026-12-25T01:33:02.515Z",
+  "base": "http://127.0.0.1:8765/",
+  "dispositivos": {
+    "android-360": {
+      "ahora-condiciones": {
+        "selector": ".v3-stats",
+        "top": 240,
+        "alto": 63,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 2148
+      },
+      "ahora-proximas-horas": {
+        "selector": ".v3-bars",
+        "top": 579,
+        "alto": 70,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 1599
+      },
+      "ahora-otro-spot": {
+        "selector": ".v3-carousel .v3-spotcard",
+        "top": 941,
+        "alto": 174,
+        "scrollPx": 360,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 953
+      },
+      "ahora-camara": {
+        "selector": "#hero-cam-target",
+        "top": 158,
+        "alto": 363,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 773
+      },
+      "spot-condiciones": {
+        "selector": ".v3-stats",
+        "top": 208,
+        "alto": 84,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 770
+      },
+      "spot-mejor-hora": {
+        "selector": ".v3-bars",
+        "top": 458,
+        "alto": 62,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 727
+      },
+      "spot-manana": {
+        "selector": ".v3-daytab:nth-child(2)",
+        "top": 347,
+        "alto": 60,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 809
+      },
+      "spot-marea": {
+        "selector": "[data-ergo='marea']",
+        "top": 860,
+        "alto": 63,
+        "scrollPx": 202,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 707
+      },
+      "spot-rewind": {
+        "selector": "[data-ergo='rewind']",
+        "top": 1320,
+        "alto": 44,
+        "scrollPx": 643,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 730
+      },
+      "spot-tabla": {
+        "selector": "#ftable",
+        "top": 1421,
+        "alto": 536,
+        "scrollPx": 840,
+        "plegado": true,
+        "panelOculto": false,
+        "ms": 1530
+      },
+      "ventanas-mejor": {
+        "selector": "[data-ergo='ventanas']",
+        "top": 330,
+        "alto": 172,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 671
+      },
+      "mapa-notas": {
+        "selector": ".map-pin",
+        "top": 163,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 740
+      },
+      "camaras-lista": {
+        "selector": ".cam-card",
+        "top": 235,
+        "alto": 330,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 628
+      },
+      "jornada-comparar": {
+        "selector": ".jr-compare",
+        "top": 670,
+        "alto": 1003,
+        "scrollPx": 89,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 1267
+      },
+      "diario-apuntar": {
+        "selector": "[data-ergo='diario-nueva']",
+        "top": 136,
+        "alto": 302,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 648
+      },
+      "equipo-encaje": {
+        "selector": "[data-ergo='equipo']",
+        "top": 188,
+        "alto": 227,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 658
+      },
+      "ajustes-unidades": {
+        "selector": "[data-ergo='unidades']",
+        "top": 136,
+        "alto": 206,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 696
+      },
+      "favorito": {
+        "selector": "[data-fav]",
+        "top": 158,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 839
+      }
+    },
+    "iphone-se-375": {
+      "ahora-condiciones": {
+        "selector": ".v3-stats",
+        "top": 240,
+        "alto": 64,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 842
+      },
+      "ahora-proximas-horas": {
+        "selector": ".v3-bars",
+        "top": 560,
+        "alto": 70,
+        "scrollPx": 22,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 979
+      },
+      "ahora-otro-spot": {
+        "selector": ".v3-carousel .v3-spotcard",
+        "top": 922,
+        "alto": 174,
+        "scrollPx": 454,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 681
+      },
+      "ahora-camara": {
+        "selector": "#hero-cam-target",
+        "top": 139,
+        "alto": 364,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 729
+      },
+      "spot-condiciones": {
+        "selector": ".v3-stats",
+        "top": 208,
+        "alto": 85,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 845
+      },
+      "spot-mejor-hora": {
+        "selector": ".v3-bars",
+        "top": 459,
+        "alto": 62,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 765
+      },
+      "spot-manana": {
+        "selector": ".v3-daytab:nth-child(2)",
+        "top": 348,
+        "alto": 60,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 799
+      },
+      "spot-marea": {
+        "selector": "[data-ergo='marea']",
+        "top": 842,
+        "alto": 63,
+        "scrollPx": 297,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 769
+      },
+      "spot-rewind": {
+        "selector": "[data-ergo='rewind']",
+        "top": 1311,
+        "alto": 44,
+        "scrollPx": 747,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 795
+      },
+      "spot-tabla": {
+        "selector": "#ftable",
+        "top": 1409,
+        "alto": 536,
+        "scrollPx": 941,
+        "plegado": true,
+        "panelOculto": false,
+        "ms": 1648
+      },
+      "ventanas-mejor": {
+        "selector": "[data-ergo='ventanas']",
+        "top": 330,
+        "alto": 172,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 700
+      },
+      "mapa-notas": {
+        "selector": ".map-pin",
+        "top": 107,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 696
+      },
+      "camaras-lista": {
+        "selector": ".cam-card",
+        "top": 235,
+        "alto": 338,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 667
+      },
+      "jornada-comparar": {
+        "selector": ".jr-compare",
+        "top": 670,
+        "alto": 1003,
+        "scrollPx": 202,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 1511
+      },
+      "diario-apuntar": {
+        "selector": "[data-ergo='diario-nueva']",
+        "top": 136,
+        "alto": 302,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 654
+      },
+      "equipo-encaje": {
+        "selector": "[data-ergo='equipo']",
+        "top": 188,
+        "alto": 227,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 715
+      },
+      "ajustes-unidades": {
+        "selector": "[data-ergo='unidades']",
+        "top": 136,
+        "alto": 206,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 701
+      },
+      "favorito": {
+        "selector": "[data-fav]",
+        "top": 158,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 714
+      }
+    },
+    "iphone-390": {
+      "ahora-condiciones": {
+        "selector": ".v3-stats",
+        "top": 240,
+        "alto": 65,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 832
+      },
+      "ahora-proximas-horas": {
+        "selector": ".v3-bars",
+        "top": 561,
+        "alto": 70,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 832
+      },
+      "ahora-otro-spot": {
+        "selector": ".v3-carousel .v3-spotcard",
+        "top": 923,
+        "alto": 174,
+        "scrollPx": 278,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 680
+      },
+      "ahora-camara": {
+        "selector": "#hero-cam-target",
+        "top": 139,
+        "alto": 365,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 721
+      },
+      "spot-condiciones": {
+        "selector": ".v3-stats",
+        "top": 208,
+        "alto": 86,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 889
+      },
+      "spot-mejor-hora": {
+        "selector": ".v3-bars",
+        "top": 460,
+        "alto": 62,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 1130
+      },
+      "spot-manana": {
+        "selector": ".v3-daytab:nth-child(2)",
+        "top": 349,
+        "alto": 60,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 748
+      },
+      "spot-marea": {
+        "selector": "[data-ergo='marea']",
+        "top": 843,
+        "alto": 63,
+        "scrollPx": 121,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 789
+      },
+      "spot-rewind": {
+        "selector": "[data-ergo='rewind']",
+        "top": 1320,
+        "alto": 44,
+        "scrollPx": 579,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 778
+      },
+      "spot-tabla": {
+        "selector": "#ftable",
+        "top": 1414,
+        "alto": 536,
+        "scrollPx": 769,
+        "plegado": true,
+        "panelOculto": false,
+        "ms": 1640
+      },
+      "ventanas-mejor": {
+        "selector": "[data-ergo='ventanas']",
+        "top": 303,
+        "alto": 172,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 783
+      },
+      "mapa-notas": {
+        "selector": ".map-pin",
+        "top": 195,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 773
+      },
+      "camaras-lista": {
+        "selector": ".cam-card",
+        "top": 235,
+        "alto": 347,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 751
+      },
+      "jornada-comparar": {
+        "selector": ".jr-compare",
+        "top": 670,
+        "alto": 987,
+        "scrollPx": 25,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 1474
+      },
+      "diario-apuntar": {
+        "selector": "[data-ergo='diario-nueva']",
+        "top": 136,
+        "alto": 302,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 761
+      },
+      "equipo-encaje": {
+        "selector": "[data-ergo='equipo']",
+        "top": 188,
+        "alto": 227,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 732
+      },
+      "ajustes-unidades": {
+        "selector": "[data-ergo='unidades']",
+        "top": 136,
+        "alto": 206,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 673
+      },
+      "favorito": {
+        "selector": "[data-fav]",
+        "top": 158,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 724
+      }
+    },
+    "iphone-max-430": {
+      "ahora-condiciones": {
+        "selector": ".v3-stats",
+        "top": 240,
+        "alto": 67,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 801
+      },
+      "ahora-proximas-horas": {
+        "selector": ".v3-bars",
+        "top": 545,
+        "alto": 70,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 760
+      },
+      "ahora-otro-spot": {
+        "selector": ".v3-carousel .v3-spotcard",
+        "top": 907,
+        "alto": 174,
+        "scrollPx": 174,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 714
+      },
+      "ahora-camara": {
+        "selector": "#hero-cam-target",
+        "top": 120,
+        "alto": 367,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 732
+      },
+      "spot-condiciones": {
+        "selector": ".v3-stats",
+        "top": 210,
+        "alto": 88,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 764
+      },
+      "spot-mejor-hora": {
+        "selector": ".v3-bars",
+        "top": 463,
+        "alto": 62,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 691
+      },
+      "spot-manana": {
+        "selector": ".v3-daytab:nth-child(2)",
+        "top": 353,
+        "alto": 60,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 714
+      },
+      "spot-marea": {
+        "selector": "[data-ergo='marea']",
+        "top": 847,
+        "alto": 63,
+        "scrollPx": 37,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 720
+      },
+      "spot-rewind": {
+        "selector": "[data-ergo='rewind']",
+        "top": 1347,
+        "alto": 44,
+        "scrollPx": 518,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 774
+      },
+      "spot-tabla": {
+        "selector": "#ftable",
+        "top": 1411,
+        "alto": 536,
+        "scrollPx": 678,
+        "plegado": true,
+        "panelOculto": false,
+        "ms": 1701
+      },
+      "ventanas-mejor": {
+        "selector": "[data-ergo='ventanas']",
+        "top": 305,
+        "alto": 172,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 740
+      },
+      "mapa-notas": {
+        "selector": ".map-pin",
+        "top": 239,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 822
+      },
+      "camaras-lista": {
+        "selector": ".cam-card",
+        "top": 235,
+        "alto": 369,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 1028
+      },
+      "jornada-comparar": {
+        "selector": ".jr-compare",
+        "top": 671,
+        "alto": 951,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 3448
+      },
+      "diario-apuntar": {
+        "selector": "[data-ergo='diario-nueva']",
+        "top": 138,
+        "alto": 302,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 883
+      },
+      "equipo-encaje": {
+        "selector": "[data-ergo='equipo']",
+        "top": 190,
+        "alto": 201,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 759
+      },
+      "ajustes-unidades": {
+        "selector": "[data-ergo='unidades']",
+        "top": 138,
+        "alto": 206,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 999
+      },
+      "favorito": {
+        "selector": "[data-fav]",
+        "top": 160,
+        "alto": 44,
+        "scrollPx": 0,
+        "plegado": false,
+        "panelOculto": false,
+        "ms": 986
+      }
+    }
+  },
+  "rutas": {
+    "#/ahora": {
+      "android-360": {
+        "pantallas": 2.15,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 2.52,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 1.99,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1.79,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/spot/Planetario": {
+      "android-360": {
+        "pantallas": 2.02,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 2.34,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 1.86,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1.7,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/ventanas": {
+      "android-360": {
+        "pantallas": 1.06,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 1.24,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/mapa": {
+      "android-360": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 2,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 2,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 2,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 2,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/camaras": {
+      "android-360": {
+        "pantallas": 6.03,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 7.2,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 5.81,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 5.53,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/jornada": {
+      "android-360": {
+        "pantallas": 2.46,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 2.87,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 2.25,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1.98,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/diario": {
+      "android-360": {
+        "pantallas": 1.15,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 1.34,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 1.06,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/equipo": {
+      "android-360": {
+        "pantallas": 1.06,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 1.24,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    },
+    "#/ajustes": {
+      "android-360": {
+        "pantallas": 1.6,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-se-375": {
+        "pantallas": 1.87,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-390": {
+        "pantallas": 1.46,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      },
+      "iphone-max-430": {
+        "pantallas": 1.23,
+        "overflowX": false,
+        "pequenos": 0,
+        "ejemplosPequenos": [],
+        "textoPequeno": 0,
+        "textoMalo": false,
+        "errores": []
+      }
+    }
+  }
+}

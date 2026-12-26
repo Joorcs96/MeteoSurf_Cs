@@ -59,4 +59,9 @@ Resumen vigente (máx. 80 líneas). El detalle completo de cada tema está en `d
 - Revisar tildes en los textos visibles antes de publicar.
 
 ## Pendiente de Jordi
-- Orientaciones medidas con OSM: La Renegà 148°, Voramar 142°, El Palaciet 143°. Permiso del club para su cámara. Probar la app en un iPhone físico.
+- Orientaciones medidas con OSM: La Renegà 148°, Voramar 142°, El Palaciet 143°. Permiso del club para su cámara. Probar la app en un iPhone físico. Widgets y multidioma (ver DUDAS 25/12).
+
+## Rediseño v3 (25/12/2026)
+- Oscuro por defecto (`#0b1220` + `#34e0c8`), claro opcional; `css/v3.css`, `js/v3-ui.js`, `js/unidades.js`, `ventanas.js`, `equipo.js`, `diario.js`, `ajustes.js`, `mas.js`. `CACHE` en `sw.js`: `meteosurf-cs-v61-rediseno`.
+- Ergonomía: 3,31 quejas/1.000 sesiones simuladas (0 bajas, 0 `< 36 px`, 0 `overflowX`). Informe en `docs/INFORME-ERGONOMIA-V3.md`.
+- Nota: `node --input-type=module -` deja la ruta en `argv[2]`, no `argv[1]`. En `localhost:8765`, usar Node (no `python -m http.server`) para pruebas Playwright concurrentes.

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T04:05:56.136642Z",
+  "updatedAt": "2026-12-31T12:34:00.928637Z",
   "timezone": "Europe/Madrid",
   "streams": {
     "surfers_castellon_hls": {
@@ -8,7 +8,7 @@
       "snapshot": "https://s169.ipcamlive.com/streams/a9jwvhoxjs8ea7scl/snapshot.jpg",
       "ok": true,
       "motivo": "",
-      "resolvedAt": "2026-12-31T04:05:56.136642Z",
+      "resolvedAt": "2026-12-31T12:34:00.928637Z",
       "ttlMin": 45
     }
   }
